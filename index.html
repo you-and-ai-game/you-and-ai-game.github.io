@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Fluency Journey (Prototype)</title>
+<!--
+  AI Fluency Journey - PROTOTYPE v0.1 (2026-12-02)
+  One engine, three themes (worlds), one course chapter (Delegation).
+  Layout of this file:
+    1. THEMES  - words, guide, places and art for each world
+    2. COURSE  - the lessons, written once and shared by every world
+    3. ENGINE  - screens, progress and challenge types (learn, choice, sort, plan)
+  Based on "AI Fluency: Framework & Foundations", Copyright 2025 Rick Dakan,
+  Joseph Feller, and Anthropic, CC BY-NC-SA 4.0. This adaptation uses the same license.
+-->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+[data-theme=home]{
+  --bg:#f5f4f0;--surface:#ffffff;--ink:#1d1d1f;--muted:#5b5f66;--accent:#2f5d8a;--accent-ink:#ffffff;
+  --line:#dcd8cf;--good:#1d7348;--goodbg:#e5f3ea;--ok:#7a5600;--okbg:#fbf1d6;--bad:#a1342a;--badbg:#fbe8e5;
+  --focus:#2f5d8a;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:14px;
+}
+[data-theme=road]{
+  --bg:#efe6d1;--surface:#fbf6ea;--ink:#2e261c;--muted:#65574a;--accent:#7a4a17;--accent-ink:#fffaf0;
+  --line:#d8c8a5;--good:#2f6a35;--goodbg:#e4eed8;--ok:#7a5600;--okbg:#f7ebc9;--bad:#9b2f23;--badbg:#f6e0d8;
+  --focus:#7a4a17;--head:Georgia,"Palatino Linotype","Book Antiqua",serif;--body:Georgia,"Palatino Linotype","Book Antiqua",serif;--r:10px;
+}
+[data-theme=hood]{
+  --bg:#eaf2f1;--surface:#ffffff;--ink:#14302b;--muted:#4a625e;--accent:#1d6b58;--accent-ink:#ffffff;
+  --line:#cadcd8;--good:#1d7348;--goodbg:#e2f2e9;--ok:#7a5600;--okbg:#fbf1d6;--bad:#a1342a;--badbg:#fbe8e5;
+  --focus:#1d6b58;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:16px;
+}
+[data-theme=star]{
+  --bg:#0b1022;--surface:#151c38;--ink:#eaeeff;--muted:#a8b2d8;--accent:#6fe3d6;--accent-ink:#04201d;
+  --line:#2b3561;--good:#86e6ae;--goodbg:#123526;--ok:#ffd479;--okbg:#3a3014;--bad:#ff9d92;--badbg:#3f1b1b;
+  --focus:#6fe3d6;--head:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:12px;
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);min-height:100vh;display:flex;flex-direction:column;transition:background-color .3s,color .3s}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1:focus{outline:none}
+h1,h2{font-family:var(--head);line-height:1.2;margin:0 0 .4em}
+h1{font-size:1.75rem}
+h2{font-size:1.2rem}
+[data-theme=star] h1,[data-theme=star] h2{letter-spacing:.02em}
+p{margin:0 0 .8em}
+.skip{position:absolute;left:-999px;top:0;background:var(--surface);padding:8px 12px;z-index:9}
+.skip:focus{left:8px;top:8px}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .35em;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.brand{background:none;border:0;padding:6px 0;font:700 1rem var(--head);color:var(--ink);cursor:pointer}
+.proto{font:700 .7rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.spacer{flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:var(--r);border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 1rem var(--body);cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.small{min-height:40px;padding:6px 14px;font-size:.92rem}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:10px 4px;min-height:44px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+
+main{flex:1;padding:20px 0 32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:16px 0}
+
+/* art */
+.art{border-radius:var(--r);overflow:hidden;line-height:0;border:1px solid var(--line)}
+.art svg{width:100%;height:auto;display:block}
+
+/* home */
+.hero{margin:8px 0 18px}
+.lead{font-size:1.08rem}
+.banner{font-size:.9rem;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;color:var(--muted)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.world{display:flex;flex-direction:column;text-align:left;width:100%;height:100%;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-family:var(--body);cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
+.world:hover{transform:translateY(-2px);border-color:var(--accent)}
+.world .art{border:0;border-radius:0}
+.wbody{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+.wname{font:700 1.2rem var(--head)}
+.wsub{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:system-ui,sans-serif}
+.wdesc{flex:1;margin-bottom:10px}
+.world .btn{align-self:flex-start;pointer-events:none}
+.current-tag{font-size:.8rem;font-weight:700;color:var(--good)}
+
+/* map */
+.maphead{margin:16px 0 8px}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s}
+.tokens{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.tok{width:26px;height:26px;color:var(--accent);opacity:.22;display:inline-block}
+.tok.on{opacity:1}
+.tok.new{animation:pop .7s ease-out}
+.toklabel{font-size:.9rem;color:var(--muted);margin-left:6px}
+.path{list-style:none;padding:0;margin:18px 0;position:relative}
+.path::before{content:"";position:absolute;left:26px;top:24px;bottom:24px;border-left:3px dashed var(--line)}
+.path li{position:relative;margin:0 0 10px}
+.node{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 12px 10px 6px;border:2px solid transparent;border-radius:var(--r);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.node:not(:disabled):hover{background:var(--surface);border-color:var(--line)}
+.node:disabled{cursor:default;color:var(--muted)}
+.dot{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;border:3px solid var(--line);background:var(--surface);font:700 1rem system-ui,sans-serif;color:var(--muted);position:relative;z-index:1}
+.done .dot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.current .dot{border-color:var(--accent);color:var(--accent);animation:pulse 2s infinite}
+.current .node{background:var(--surface);border-color:var(--accent)}
+.ntext{display:flex;flex-direction:column}
+.nplace{font:700 1.05rem var(--head)}
+.ntopic{font-size:.9rem;color:var(--muted)}
+.nstate{margin-left:auto;font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap;font-family:system-ui,sans-serif}
+.node:disabled .nstate{color:var(--muted)}
+.chapter-next{opacity:.75}
+
+/* stop */
+.back{margin:0 0 10px}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.avatar{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.2rem var(--head)}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:0 var(--r) var(--r) var(--r);padding:12px 16px;flex:1}
+.gname{font-weight:700;font-size:.9rem;margin-bottom:.25em;color:var(--muted);font-family:system-ui,sans-serif}
+.bubble p:last-child{margin:0}
+.q{font-size:1.15rem}
+.parts{display:grid;gap:10px;margin:12px 0}
+.part{border-left:5px solid var(--accent);padding:8px 12px;background:var(--bg);border-radius:0 var(--r) var(--r) 0}
+.part b{display:block;font-family:var(--head)}
+.three{margin:6px 0 12px;padding-left:1.3em}
+.three li{margin:2px 0}
+
+/* choice */
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;margin:10px 0;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);font:inherit;cursor:pointer;line-height:1.45}
+.opt:not([aria-disabled=true]):hover{border-color:var(--accent)}
+.optletter{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font:700 .85rem system-ui,sans-serif}
+.opt .tag{display:block;font:700 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.opt.good{border-color:var(--good);background:var(--goodbg)}
+.opt.good .tag{color:var(--good)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .tag{color:var(--bad)}
+.opt[aria-disabled=true]{cursor:default}
+.opt[aria-disabled=true]:not(.good):not(.bad){opacity:.6}
+
+/* feedback */
+.fb{border-left:5px solid var(--line);background:var(--bg);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:10px 0}
+.fb b{display:block;font-family:system-ui,sans-serif;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.fb.good{border-color:var(--good);background:var(--goodbg)} .fb.good b{color:var(--good)}
+.fb.ok{border-color:var(--ok);background:var(--okbg)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad);background:var(--badbg)} .fb.bad b{color:var(--bad)}
+.fb p{margin:0}
+
+/* sort */
+.legend{display:grid;gap:6px;margin:8px 0 14px;padding:0;list-style:none;font-size:.95rem}
+.legend b{font-family:var(--head)}
+.sort{list-style:none;padding:0;margin:0}
+.sort>li{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;background:var(--surface)}
+.sort>li.done{border-color:var(--good)}
+.itext{font-weight:600;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-width:5.5em;min-height:46px;padding:8px 6px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:600 .95rem var(--body);cursor:pointer}
+.seg button:not([aria-disabled=true]):hover{border-color:var(--accent)}
+.seg button[aria-pressed=true]{border-color:var(--good);background:var(--goodbg)}
+.seg button.bad{border-color:var(--bad);background:var(--badbg);text-decoration:line-through}
+.seg button[aria-disabled=true]{cursor:default}
+.seg button[aria-disabled=true]:not([aria-pressed=true]):not(.bad){opacity:.5}
+
+/* plan */
+.own{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.own label{width:100%;font-weight:600}
+.own input{flex:1 1 220px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit}
+.prompt{width:100%;min-height:190px;padding:12px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+
+/* wrap-up */
+.real{border:2px dashed var(--accent);border-radius:var(--r);padding:12px 16px;margin:16px 0}
+.real .label{font:700 .8rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.3em}
+.real p:last-child{margin:0}
+.earned{display:flex;align-items:center;gap:10px;font-weight:700;margin:14px 0}
+.earned .tok{opacity:1;width:32px;height:32px;animation:pop .7s ease-out}
+
+/* badge */
+.badge{text-align:center}
+.medal{width:132px;height:132px;margin:10px auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:4px solid var(--accent);color:var(--accent);box-shadow:0 0 0 8px var(--bg),0 0 0 10px var(--line);animation:pop .9s ease-out}
+.medal svg{width:70px;height:70px}
+.badge .card{text-align:left}
+.learned{margin:0;padding-left:1.2em}
+.learned li{margin:6px 0}
+.badge .actions{justify-content:center}
+
+footer{border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted);padding:14px 0 18px}
+footer p{margin:0 0 .4em}
+
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand,#themeBtn{white-space:nowrap}
+@media (max-width:480px){h1{font-size:1.5rem}body{font-size:16px}.card{padding:14px}}
+@media (max-width:420px){.proto{display:none}}
+</style>
+</head>
+<body data-theme="home">
+<a class="skip" href="#app">Skip to content</a>
+<header class="topbar"><div class="wrap">
+  <button class="brand" id="brandBtn" type="button">AI Fluency Journey</button>
+  <span class="proto">Prototype</span>
+  <span class="spacer"></span>
+  <button class="btn secondary small" id="themeBtn" type="button" hidden>Change world</button>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<footer><div class="wrap">
+  <p>Based on <i>AI Fluency: Framework &amp; Foundations</i>, Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic, and on <i>The AI Fluency Framework</i> by Dakan and Feller. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+  <p>This is a free adapted version, rewritten as a game, shared under the same license. It is not an official Anthropic course.</p>
+  <p>Your progress is saved only in this browser. Nothing is sent anywhere.</p>
+</div></footer>
+
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   1. THEMES (worlds)
+   Placeholders like {helper} in the course text are filled from
+   each world's "vocab".
+   ============================================================ */
+var ORDER = ['road', 'hood', 'star'];
+
+var THEMES = {
+  road: {
+    name: "Traveler's Road",
+    sub: 'An old-world quest',
+    desc: 'Cross a wild land with a seasoned guide and a talking lantern.',
+    guide: { name: 'Wren, the map-keeper', initial: 'W' },
+    vocab: { helper: 'Ember', Helper: 'Ember', doc: 'notice', fact: 'reopening date', source: 'the bridge-keeper' },
+    token: 'map piece', tokens: 'map pieces',
+    mapIntro: 'Follow the road from the Village Gate to the Waystone. Each stop teaches one part of Delegation.',
+    finale: 'Wren adds your mark to the waystone. The road goes on.',
+    stops: {
+      s1: { place: 'The Village Gate', story: "Welcome, traveler. I'm Wren, keeper of maps. This is Ember, a talking lantern. Ember is your AI helper: quick with words and ideas, but not always right. Before we set off, you'll learn the first skill of the road." },
+      s2: { place: 'The Notice Board', story: 'The village of Millbrook is holding its harvest fair, and it needs a notice to invite travelers. Ember flickers, ready to start writing.' },
+      s3: { place: 'The Old Bridge', story: 'Your notice must say when the old bridge reopens. Ember offers a date and sounds very sure. But Ember learned everything it knows before last month’s storm.' },
+      s4: { place: 'The Market Square', story: "Fair day is close. I've made a list of jobs. For each one, decide who should carry it." },
+      s5: { place: 'The Watchtower', story: 'From up here you can see travelers working with AI helpers in different ways. People in your world do the same. Can you name each way?' },
+      s6: { place: 'The Waystone', story: 'Every traveler leaves a mark at the waystone. Yours will be a plan for a real task from your own life.' }
+    }
+  },
+  hood: {
+    name: 'Our Neighborhood',
+    sub: 'The real world, starting at home',
+    desc: 'Help your community with real tasks, from Spokane to Seattle.',
+    guide: { name: 'Dana, community organizer', initial: 'D' },
+    vocab: { helper: 'your AI app', Helper: 'Your AI app', doc: 'flyer', fact: 'bus schedule', source: "the transit agency's website" },
+    token: 'pin', tokens: 'pins',
+    mapIntro: 'Start by the falls in Spokane and finish with a view of Seattle. Each stop teaches one part of Delegation.',
+    finale: 'Dana adds your pin to the map. Next, we keep building skills together.',
+    stops: {
+      s1: { place: 'Spokane Falls', story: "Hi, I'm Dana. I organize free workshops around the state. We'll start here by the falls in Spokane and end up in Seattle. Along the way you'll use an AI chat app on your phone. It's quick with words and ideas, but it's not always right. First skill: Delegation." },
+      s2: { place: 'The Community Center', story: 'Our neighborhood center is hosting a free resume workshop, and we need a flyer. Your AI app is open and ready to write.' },
+      s3: { place: 'Monroe Street Bridge', story: 'The flyer should list the bus that stops near the center. Your AI app offers a bus schedule and sounds very sure. But it learned from information gathered before this fall’s route changes.' },
+      s4: { place: 'Pike Place Market', story: "Over in Seattle, I've got a list of jobs to get the workshop ready. Who should take each one?" },
+      s5: { place: 'On the Ferry', story: 'Crossing Elliott Bay, look around: people are using AI in different ways. Can you name each way?' },
+      s6: { place: 'Kerry Park', story: "With the Space Needle and Mount Rainier in view, it's your turn: plan a real task from your own life." }
+    }
+  },
+  star: {
+    name: 'Starward',
+    sub: 'A new world among the stars',
+    desc: 'Join a starship crew exploring new worlds.',
+    guide: { name: 'Captain Imani Vale', initial: 'V' },
+    vocab: { helper: 'Halo', Helper: 'Halo', doc: 'welcome message', fact: 'docking time', source: "the outpost's harbor office" },
+    token: 'star chart', tokens: 'star charts',
+    mapIntro: 'Travel the starship Meridian from the Launch Bay to the Star Map Room. Each stop teaches one part of Delegation.',
+    finale: 'Captain Vale logs your first star chart. The voyage continues.',
+    stops: {
+      s1: { place: 'Launch Bay', story: "Welcome aboard the Meridian. I'm Captain Imani Vale. Meet Halo, the ship's AI. Halo is quick with words and ideas, but not always right. Before we leave orbit, you'll learn the first skill of every crew: Delegation." },
+      s2: { place: 'Crew Quarters', story: 'New crew members arrive tomorrow, and they need a welcome message. Halo is standing by, ready to write.' },
+      s3: { place: 'Navigation', story: 'The message must say when we dock at Outpost Nine. Halo offers a time and sounds very sure. But Halo learned from records gathered before the outpost changed its docking hours.' },
+      s4: { place: 'Supply Deck', story: "Arrival day is close. Here's the task list. Who should handle each one?" },
+      s5: { place: 'Observation Deck', story: 'Look down the deck: crew members are working with AI in different ways, just like people back on Earth. Can you name each way?' },
+      s6: { place: 'Star Map Room', story: 'Every voyage starts with a plan. Plot one for a real task from your own life.' }
+    }
+  }
+};
+
+/* Art: simple original drawings, one scene per world. */
+function art(k) {
+  if (k === 'road') return '<div class="art" aria-hidden="true"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e4bb"/><stop offset="1" stop-color="#eed29b"/></linearGradient></defs>' +
+    '<rect width="400" height="150" fill="url(#rsky)"/><circle cx="318" cy="38" r="17" fill="#f2b95a" opacity=".85"/>' +
+    '<path d="M88 30q4-4 8 0q4-4 8 0M112 22q3-3 6 0q3-3 6 0" stroke="#6b5a45" stroke-width="1.5" fill="none"/>' +
+    '<path d="M0 96L48 58L84 82L130 34L176 86L214 60L258 90L300 48L352 86L400 64V150H0Z" fill="#a8977a"/>' +
+    '<path d="M130 34L119 48L127 46L133 51L141 45ZM300 48L290 60L298 58L304 62L311 57Z" fill="#faf4e4"/>' +
+    '<path d="M0 116Q80 86 160 108T320 100T400 106V150H0Z" fill="#7f9159"/>' +
+    '<path d="M0 132Q100 112 200 128T400 122V150H0Z" fill="#5c7343"/>' +
+    '<path d="M190 150C186 138 230 132 214 120S182 108 204 99" stroke="#ead8ab" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+    '<g fill="#3d5631"><path d="M34 122l9-24l9 24z"/><path d="M50 126l8-20l8 20z"/><path d="M98 118l9-24l9 24z"/><path d="M262 120l9-24l9 24z"/><path d="M280 124l8-20l8 20z"/><path d="M372 120l8-22l8 22z"/></g>' +
+    '<g fill="#6b5743"><rect x="333" y="78" width="13" height="28"/><path d="M330 79l9.5-11l9.5 11z"/></g><rect x="337" y="86" width="5" height="7" fill="#f2b95a"/>' +
+    '</svg></div>';
+  if (k === 'hood') return '<div class="art" aria-hidden="true"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe5ee"/><stop offset="1" stop-color="#eef6f3"/></linearGradient></defs>' +
+    '<rect width="400" height="150" fill="url(#hsky)"/>' +
+    '<path d="M222 104L282 50L298 44L314 51L378 104Z" fill="#b9cad3"/><path d="M270 60L282 50L298 44L314 51L327 62L312 58L300 64L289 57Z" fill="#fff"/>' +
+    '<g fill="#3f6670"><rect x="232" y="84" width="14" height="36"/><rect x="249" y="74" width="12" height="46"/><rect x="264" y="88" width="16" height="32"/><rect x="283" y="80" width="11" height="40"/><rect x="297" y="92" width="15" height="28"/></g>' +
+    '<g fill="#24434b"><path d="M196 120L199 62H201L204 120Z"/><path d="M189 120L198 80H199L193 120ZM211 120L202 80H201L207 120Z"/><ellipse cx="200" cy="60" rx="15" ry="3.6"/><path d="M192 58H208L204 51H196Z"/><rect x="199.3" y="36" width="1.4" height="16"/></g>' +
+    '<g fill="#5f7a70"><path d="M8 120V96L44 92L52 120Z"/></g><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"><path d="M20 97V120M28 96V120M36 95V120"/></g>' +
+    '<g stroke="#2f5560" stroke-width="1.3" fill="none"><path d="M118 58L92 120M118 58L102 120M118 58L112 120M118 58L124 120M118 58L134 120M118 58L144 120"/><path d="M95 112Q118 106 141 112"/></g>' +
+    '<g fill="#2e5a4c"><path d="M64 120l7-22l7 22z"/><path d="M76 120l6-17l6 17z"/><path d="M152 120l7-22l7 22z"/><path d="M166 120l6-16l6 16z"/></g>' +
+    '<rect y="118" width="400" height="32" fill="#2a6d93"/><path d="M20 130h40M90 140h50M300 140h60M170 134h30" stroke="#8fc1d9" stroke-width="2" stroke-linecap="round"/>' +
+    '<g transform="translate(262,120)"><path d="M0 9H62L55 16H7Z" fill="#fff"/><rect x="10" y="3" width="40" height="6" fill="#f2f2f2"/><rect x="27" y="-3" width="7" height="6" fill="#1d6b58"/><path d="M7 13H55" stroke="#1d6b58" stroke-width="1.5"/></g>' +
+    '</svg></div>';
+  return '<div class="art" aria-hidden="true"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="ssky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1022"/><stop offset="1" stop-color="#1d2152"/></linearGradient>' +
+    '<radialGradient id="sneb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9b8cff" stop-opacity=".45"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="splanet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d6cf0"/><stop offset="1" stop-color="#262a6e"/></linearGradient></defs>' +
+    '<rect width="400" height="150" fill="url(#ssky)"/><ellipse cx="150" cy="70" rx="120" ry="55" fill="url(#sneb)"/>' +
+    '<g fill="#fff"><circle cx="20" cy="20" r="1.2"/><circle cx="60" cy="110" r="1"/><circle cx="95" cy="35" r="1.5"/><circle cx="140" cy="128" r="1"/><circle cx="175" cy="18" r="1.2"/><circle cx="210" cy="95" r="1"/><circle cx="240" cy="30" r="1.6"/><circle cx="268" cy="132" r="1"/><circle cx="372" cy="22" r="1.3"/><circle cx="388" cy="120" r="1"/><circle cx="35" cy="70" r="1"/><circle cx="120" cy="88" r="1.1"/><circle cx="225" cy="60" r="1"/><circle cx="355" cy="58" r="1"/></g>' +
+    '<circle cx="322" cy="96" r="34" fill="url(#splanet)"/><ellipse cx="322" cy="96" rx="56" ry="11" fill="none" stroke="#6fe3d6" stroke-width="2.5" opacity=".7" transform="rotate(-14 322 96)"/>' +
+    '<circle cx="262" cy="52" r="7" fill="#c9cfee"/>' +
+    '<g transform="translate(92,62) rotate(-8)"><path d="M0 10L44 5L60 10L44 15Z" fill="#e3e8ff"/><path d="M14 7L26 -4L32 6ZM14 13L26 24L32 14Z" fill="#a9b3e6"/><circle cx="-3" cy="10" r="4" fill="#6fe3d6" opacity=".85"/><path d="M-18 10H-6" stroke="#6fe3d6" stroke-width="2" opacity=".5"/></g>' +
+    '</svg></div>';
+}
+
+/* Token / badge emblem for each world */
+function emblem(k) {
+  var p = {
+    road: '<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4L14 12L12 20L10 12Z" fill="currentColor"/><path d="M4 12L12 10L20 12L12 14Z" fill="currentColor" opacity=".55"/>',
+    hood: '<path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/>',
+    star: '<path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z" fill="currentColor"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + p[k] + '</svg>';
+}
+
+/* ============================================================
+   2. COURSE: Chapter 1, Delegation
+   Written once; every world shows the same lessons.
+   ============================================================ */
+var COURSE = {
+  id: 'delegation',
+  title: 'Delegation',
+  stops: [
+    { id: 's1', topic: 'Meet Delegation', type: 'learn',
+      intro: 'Delegation means deciding three things:',
+      three: ["What you'll do yourself", "What you'll do together with AI", 'What AI can handle on its own'],
+      parts: [
+        { name: 'Problem Awareness', text: 'Know your goal and the work before you bring in AI.' },
+        { name: 'Platform Awareness', text: 'Know what your AI tool does well, and where it falls short.' },
+        { name: 'Task Delegation', text: 'Split the work so you and AI each do what you do best.' }
+      ],
+      outro: "The goal isn't to hand everything to AI. It's to find the best teamwork for each task.",
+      button: "I'm ready"
+    },
+    { id: 's2', topic: 'Problem Awareness', type: 'choice',
+      q: 'Before you ask {helper} for help, what should you do first?',
+      options: [
+        { text: 'Ask {helper} to write the {doc} right away, and use whatever it gives you.',
+          fb: "AI writes fast, but if it doesn't know your goal, it has to guess. You could get something polished that misses the point." },
+        { text: 'Get clear on the goal: who is the {doc} for, what should they do, and what makes a good one? Then bring in {helper}.', correct: true,
+          fb: "That's Problem Awareness: understand your goal and the work before you involve AI. A clear goal leads to better help." },
+        { text: "Skip {helper}. AI can't help with this kind of task.",
+          fb: 'Writing a {doc} is something AI can help with. The skill is using it well, not avoiding it.' }
+      ],
+      real: "Before you ask AI to draft an email at work, take ten seconds: who's reading it, and what do you need them to do?"
+    },
+    { id: 's3', topic: 'Platform Awareness', type: 'choice',
+      q: 'What should you do with the {fact} it gave you?',
+      options: [
+        { text: 'Use it. It sounded sure, so it must be right.',
+          fb: "AI can sound confident and still be wrong or out of date. Sounding sure isn't proof." },
+        { text: 'Stop using {helper} for the {doc} altogether.',
+          fb: "One weak spot doesn't make the tool useless. Keep using it for what it does well." },
+        { text: 'Let {helper} help with the wording, and get the {fact} from {source}.', correct: true,
+          fb: "That's Platform Awareness: knowing what your AI tool does well and where it falls short. AI is strong with words. Facts that matter need a trusted source. Some AI tools can search the web, but it's still worth checking." }
+      ],
+      real: 'If AI gives you a date, price, phone number, or policy, check it against the official source before you share it.'
+    },
+    { id: 's4', topic: 'Task Delegation', type: 'sort',
+      q: 'Who should do each job? Choose one answer for each.',
+      buckets: [ { id: 'me', label: 'Me' }, { id: 'tog', label: 'Together' }, { id: 'ai', label: 'AI' } ],
+      legend: [ ['Me', 'you do it yourself.'], ['Together', 'you and AI work on it side by side.'], ['AI', 'AI does it, and you look it over.'] ],
+      items: [
+        { text: 'Decide the goal: who the {doc} is for and what they should do.', best: ['me', 'tog'],
+          fb: { me: 'The goal is yours. You know the people and what you need.',
+                tog: 'AI can help you think it through, but you make the final call.',
+                ai: "AI doesn't know your people or your purpose. You need to lead this part." } },
+        { text: 'Come up with ideas for a catchy title.', best: ['ai', 'tog'], ok: ['me'],
+          fb: { me: 'You can, but this is a great place for AI to help. It can offer many ideas in seconds, and you pick.',
+                tog: 'Trade ideas with AI, then choose the one that fits.',
+                ai: 'AI can offer lots of ideas fast. Then you pick the best.' } },
+        { text: 'Write a first draft of the {doc}.', best: ['ai', 'tog'], ok: ['me'],
+          fb: { me: 'AI could save you time here, though, and you would still review it.',
+                tog: 'AI drafts, and you shape it.',
+                ai: "Once AI knows your goal, it can draft quickly. Then you review it." } },
+        { text: 'Check that the date, time, and place in the {doc} are correct.', best: ['me'], ok: ['tog'],
+          fb: { me: "Check facts against the real source. That's your job.",
+                tog: 'As long as you still check the real source yourself. AI can spot a missing detail, but it can’t confirm the facts.',
+                ai: 'AI can get facts wrong or out of date. Check them yourself.' } },
+        { text: 'Fix spelling and grammar.', best: ['ai', 'tog'], ok: ['me'],
+          fb: { me: 'AI could do it faster, and you can review its changes.',
+                tog: 'Let AI suggest fixes, and you accept the ones that fit.',
+                ai: 'AI is good at this, and quick.' } },
+        { text: 'Decide the {doc} is ready to share.', best: ['me'], ok: ['tog'],
+          fb: { me: "You're responsible for what you share.",
+                tog: 'AI can give it a last look, but the decision is yours.',
+                ai: "You're responsible for what you share, so you make this call." } }
+      ],
+      real: 'People bring goals, judgment, and knowledge of their community. AI brings speed with words and ideas. Good delegation uses both.'
+    },
+    { id: 's5', topic: 'Three ways to work with AI', type: 'sort',
+      q: 'Which way of working with AI is each one?',
+      buckets: [ { id: 'auto', label: 'Automation' }, { id: 'aug', label: 'Augmentation' }, { id: 'agent', label: 'Agency' } ],
+      legend: [ ['Automation', 'AI does a specific task you asked for.'], ['Augmentation', 'you and AI think and create together.'], ['Agency', 'you set AI up to work on its own for you, within limits you set.'] ],
+      items: [
+        { text: 'Someone asks AI to turn their meeting notes into a neat bulleted list.', best: ['auto'],
+          fb: { auto: 'Automation: AI does one specific task you asked for.',
+                aug: "There's no back-and-forth here. They asked for one specific task.",
+                agent: "AI isn't working on its own here. It did one task it was asked to do." } },
+        { text: 'A speaker and AI trade ideas back and forth to shape a speech.', best: ['aug'],
+          fb: { auto: "This isn't one fixed task. They're shaping ideas together, back and forth.",
+                aug: 'Augmentation: you and AI think and create together.',
+                agent: "The speaker is in the conversation the whole time. AI isn't working on its own." } },
+        { text: 'A business sets up an AI helper that answers common customer questions on its own, following guidelines the business wrote.', best: ['agent'],
+          fb: { auto: 'The AI handles many different questions on its own, not one task it was handed.',
+                aug: "The business isn't in each conversation. The AI works on its own, following the guidelines.",
+                agent: 'Agency: you set AI up to work on its own for you, within limits you set.' } }
+      ],
+      real: 'Most everyday AI use is Automation or Augmentation. Agency asks for the most planning up front, because AI works without you checking every step.'
+    },
+    { id: 's6', topic: 'Plan a real task', type: 'plan',
+      tasks: [
+        { label: 'Write an important email', task: 'write an important email' },
+        { label: 'Outline a short presentation', task: 'outline a short presentation' },
+        { label: 'Plan a meeting', task: 'plan a meeting' }
+      ]
+    }
+  ],
+  learned: [
+    '<b>Problem Awareness:</b> know your goal before you bring in AI.',
+    '<b>Platform Awareness:</b> know what your AI tool does well, and check facts that matter.',
+    '<b>Task Delegation:</b> split the work so you and AI each do what you do best.'
+  ],
+  next: { title: 'Next chapter: Description', text: 'How to tell AI clearly what you want. Coming soon.' }
+};
+
+/* ============================================================
+   3. ENGINE
+   ============================================================ */
+var STORE = 'aif-journey-proto-v1';
+var state = { theme: null, done: {} };
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved && typeof saved === 'object') {
+    if (THEMES[saved.theme]) state.theme = saved.theme;
+    if (saved.done && typeof saved.done === 'object') state.done = saved.done;
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+var app = document.getElementById('app');
+var themeBtn = document.getElementById('themeBtn');
+var view = { name: state.theme ? 'map' : 'home' };
+var justEarned = null;
+var STOPS = COURSE.stops;
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function t(s) {
+  var v = THEMES[state.theme].vocab;
+  return esc(s).replace(/\{(\w+)\}/g, function (m, k) { return v[k] !== undefined ? esc(v[k]) : m; });
+}
+function doneCount() { return STOPS.filter(function (s) { return state.done[s.id]; }).length; }
+function isOpen(i) { return i === 0 || !!state.done[STOPS[i - 1].id] || !!state.done[STOPS[i].id]; }
+function nextIndex() { for (var i = 0; i < STOPS.length; i++) if (!state.done[STOPS[i].id]) return i; return -1; }
+function fb(kind, title, text) { return '<div class="fb ' + kind + '"><b>' + title + '</b><p>' + text + '</p></div>'; }
+
+function go(v) { view = v; render(); }
+function render() {
+  var onHome = view.name === 'home' || !state.theme;
+  document.body.setAttribute('data-theme', onHome ? 'home' : state.theme);
+  themeBtn.hidden = onHome;
+  if (onHome) renderHome();
+  else if (view.name === 'map') renderMap();
+  else if (view.name === 'stop') renderStop(view.i);
+  else if (view.name === 'badge') renderBadge();
+  var h = app.querySelector('h1');
+  if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Home: pick a world ---------- */
+function renderHome() {
+  var cards = ORDER.map(function (k) {
+    var T = THEMES[k];
+    return '<div role="listitem"><button type="button" class="world" data-theme="' + k + '" data-pick="' + k + '">' + art(k) +
+      '<span class="wbody"><span class="wname">' + esc(T.name) + '</span><span class="wsub">' + esc(T.sub) + '</span>' +
+      '<span class="wdesc">' + esc(T.desc) + '</span>' +
+      (state.theme === k ? '<span class="current-tag">Your current world</span>' : '') +
+      '<span class="btn">' + (state.theme === k ? 'Continue' : 'Choose') + '</span></span></button></div>';
+  }).join('');
+  app.innerHTML = '<div class="wrap">' +
+    '<section class="hero"><p class="eyebrow">Free · About 10 minutes · No sign-up</p>' +
+    '<h1>Learn to work well with AI</h1>' +
+    '<p class="lead">A short, friendly journey based on the <i>AI Fluency</i> course. Pick a world to travel through. The lessons are the same in every world, and you can switch anytime.</p></section>' +
+    '<p class="banner">Prototype: this version has Chapter 1 (Delegation) only. Look and wording may change.</p>' +
+    '<div class="worlds" role="list">' + cards + '</div>' +
+    (doneCount() ? '<p class="muted">Your progress stays with you when you switch worlds.</p>' : '') +
+    '</div>';
+}
+
+/* ---------- Map ---------- */
+function renderMap() {
+  var T = THEMES[state.theme], n = doneCount(), nx = nextIndex(), total = STOPS.length;
+  var toks = STOPS.map(function (s) {
+    return '<span class="tok' + (state.done[s.id] ? ' on' : '') + (justEarned === s.id ? ' new' : '') + '">' + emblem(state.theme) + '</span>';
+  }).join('');
+  var items = STOPS.map(function (s, i) {
+    var done = !!state.done[s.id], open = isOpen(i), cur = i === nx;
+    var cls = done ? 'done' : cur ? 'current' : '';
+    var dot = done ? '✓' : open ? String(i + 1) : '🔒';
+    var label = done ? 'Done' : cur ? (n === 0 ? 'Start here' : 'Next stop') : 'Locked';
+    return '<li class="' + cls + '"><button type="button" class="node" data-stop="' + i + '"' + (open ? '' : ' disabled') + '>' +
+      '<span class="dot" aria-hidden="true">' + dot + '</span>' +
+      '<span class="ntext"><span class="nplace">' + esc(T.stops[s.id].place) + '</span><span class="ntopic">' + esc(s.topic) + '</span></span>' +
+      '<span class="nstate">' + label + '</span></button></li>';
+  }).join('');
+  items += '<li class="chapter-next"><button type="button" class="node" disabled><span class="dot" aria-hidden="true">2</span>' +
+    '<span class="ntext"><span class="nplace">Chapter 2: Description</span><span class="ntopic">Coming soon</span></span></button></li>';
+
+  app.innerHTML = '<div class="wrap">' + art(state.theme) +
+    '<div class="maphead"><p class="eyebrow">' + esc(T.name) + ' · Chapter 1</p><h1>Delegation</h1>' +
+    '<p class="muted">' + esc(T.mapIntro) + '</p>' +
+    '<div class="progress" role="progressbar" aria-label="Stops finished" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + n + '"><span style="width:' + (n / total * 100) + '%"></span></div>' +
+    '<p class="tokens">' + toks + '<span class="toklabel">' + n + ' of ' + total + ' ' + esc(T.tokens) + ' collected</span></p></div>' +
+    '<ol class="path">' + items + '</ol>' +
+    (nx === -1 ? '<div class="actions"><button type="button" class="btn" data-go="badge">See your badge</button></div>' : '') +
+    '</div>';
+  justEarned = null;
+}
+
+/* ---------- Stop ---------- */
+function renderStop(i) {
+  var s = STOPS[i], T = THEMES[state.theme], st = T.stops[s.id];
+  app.innerHTML = '<div class="wrap">' +
+    '<p class="back"><button type="button" class="btn secondary small" data-go="map">← Map</button></p>' +
+    '<p class="eyebrow">Stop ' + (i + 1) + ' of ' + STOPS.length + ' · ' + esc(s.topic) + '</p>' +
+    '<h1>' + esc(st.place) + '</h1>' +
+    '<div class="guide"><div class="avatar" aria-hidden="true">' + esc(T.guide.initial) + '</div>' +
+    '<div class="bubble"><p class="gname">' + esc(T.guide.name) + '</p><p>' + esc(st.story) + '</p></div></div>' +
+    '<section class="card" id="challenge" aria-label="Challenge"></section></div>';
+  var box = document.getElementById('challenge');
+  ({ learn: mountLearn, choice: mountChoice, sort: mountSort, plan: mountPlan })[s.type](i, box);
+}
+
+function finishStop(i, box) {
+  var s = STOPS[i], T = THEMES[state.theme], first = !state.done[s.id], last = i === STOPS.length - 1;
+  state.done[s.id] = true; save();
+  if (first) justEarned = s.id;
+  var div = document.createElement('div');
+  div.innerHTML = (s.real ? '<div class="real"><p class="label">In real life</p><p>' + t(s.real) + '</p></div>' : '') +
+    (first ? '<p class="earned"><span class="tok">' + emblem(state.theme) + '</span>You earned a ' + esc(T.token) + '!</p>' : '') +
+    '<div class="actions"><button type="button" class="btn" data-go="' + (last ? 'badge' : 'map') + '">' + (last ? 'See your badge' : 'Back to the map') + '</button></div>';
+  box.appendChild(div);
+  try { div.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+/* learn: a short concept card */
+function mountLearn(i, box) {
+  var s = STOPS[i];
+  box.innerHTML = '<h2>' + t(s.intro) + '</h2><ul class="three">' + s.three.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + '</ul>' +
+    '<p>It has three parts:</p><div class="parts">' + s.parts.map(function (p) { return '<div class="part"><b>' + esc(p.name) + '</b>' + t(p.text) + '</div>'; }).join('') + '</div>' +
+    '<p>' + t(s.outro) + '</p><div class="actions"><button type="button" class="btn" id="learnBtn">' + esc(s.button) + '</button></div>';
+  document.getElementById('learnBtn').addEventListener('click', function () {
+    this.parentNode.remove();
+    finishStop(i, box);
+  });
+}
+
+/* choice: pick the best option; wrong picks explain and stay open */
+function mountChoice(i, box) {
+  var s = STOPS[i];
+  box.innerHTML = '<h2 class="q">' + t(s.q) + '</h2><div class="opts"></div><div aria-live="polite" class="live"></div>';
+  var opts = box.querySelector('.opts'), live = box.querySelector('.live');
+  s.options.forEach(function (o, k) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = '<span class="optletter" aria-hidden="true">' + 'ABC'.charAt(k) + '</span><span class="otext">' + t(o.text) + '<span class="tag"></span></span>';
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      if (o.correct) {
+        b.classList.add('good'); b.querySelector('.tag').textContent = 'Best choice';
+        opts.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
+        live.innerHTML = fb('good', 'Good choice', t(o.fb));
+        finishStop(i, box);
+      } else {
+        b.classList.add('bad'); b.querySelector('.tag').textContent = 'Not the best choice'; b.setAttribute('aria-disabled', 'true');
+        live.innerHTML = fb('bad', 'Think again', t(o.fb));
+      }
+    });
+    opts.appendChild(b);
+  });
+}
+
+/* sort: put each item in a group; "ok" answers count but explain a better fit */
+function mountSort(i, box) {
+  var s = STOPS[i], left = s.items.length;
+  box.innerHTML = '<h2 class="q">' + t(s.q) + '</h2>' +
+    '<ul class="legend">' + s.legend.map(function (l) { return '<li><b>' + esc(l[0]) + ':</b> ' + t(l[1]) + '</li>'; }).join('') + '</ul>' +
+    '<ol class="sort"></ol>';
+  var list = box.querySelector('.sort');
+  s.items.forEach(function (it, k) {
+    var li = document.createElement('li'), id = 'it-' + i + '-' + k;
+    li.innerHTML = '<p class="itext" id="' + id + '">' + t(it.text) + '</p><div class="seg" role="group" aria-labelledby="' + id + '"></div><div class="ifb" aria-live="polite"></div>';
+    var seg = li.querySelector('.seg'), out = li.querySelector('.ifb');
+    s.buckets.forEach(function (bk) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = bk.label; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        var res = it.best.indexOf(bk.id) > -1 ? 'good' : (it.ok || []).indexOf(bk.id) > -1 ? 'ok' : 'bad';
+        var title = res === 'good' ? 'Good choice' : res === 'ok' ? 'That works' : 'Think again';
+        out.innerHTML = fb(res, title, t(it.fb[bk.id]));
+        if (res === 'bad') { b.classList.add('bad'); b.setAttribute('aria-disabled', 'true'); return; }
+        b.setAttribute('aria-pressed', 'true');
+        seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
+        li.classList.add('done');
+        if (--left === 0) finishStop(i, box);
+      });
+      seg.appendChild(b);
+    });
+    list.appendChild(li);
+  });
+}
+
+/* plan: the course's "plan a real task with AI" exercise */
+function mountPlan(i, box) {
+  var s = STOPS[i], finished = false;
+  box.innerHTML = '<h2 class="q">Pick a small task from your own life.</h2>' +
+    '<div class="seg" role="group" aria-label="Pick a task">' +
+    s.tasks.map(function (x, k) { return '<button type="button" data-task="' + k + '" aria-pressed="false">' + esc(x.label) + '</button>'; }).join('') +
+    '<button type="button" data-task="own" aria-pressed="false">My own idea</button></div>' +
+    '<div class="own" hidden><label for="ownTask">Your task, in a few words</label>' +
+    '<input id="ownTask" type="text" maxlength="120" autocomplete="off" placeholder="For example: plan a family reunion">' +
+    '<button type="button" class="btn secondary" id="useOwn">Use this</button></div>' +
+    '<div class="planout" aria-live="polite"></div>';
+  var ownBox = box.querySelector('.own'), out = box.querySelector('.planout'), input = box.querySelector('#ownTask');
+
+  function show(task) {
+    var prompt = 'I want to ' + task + '. Before you write anything, help me think it through by asking me questions:\n' +
+      '1. What does a good result look like?\n' +
+      '2. What pieces of work are needed?\n' +
+      '3. Which pieces need my own knowledge, creativity, or judgment, and which could you help with?\n' +
+      "Then help me make a simple plan: what I'll do, what we'll do together, and what you can handle.";
+    out.innerHTML = '<h2>Your plan starts with three questions</h2><ol class="three">' +
+      '<li>What does a good result look like?</li><li>What pieces of work are needed?</li>' +
+      '<li>Which pieces need <b>your</b> knowledge, creativity, or judgment?</li></ol>' +
+      '<p>Talk them through with any AI tool you use, such as Claude, Microsoft Copilot, or ChatGPT. Answer its questions and have a real back-and-forth. Here is a starter you can copy:</p>' +
+      '<label class="eyebrow" for="starter">Starter prompt</label><textarea id="starter" class="prompt" readonly></textarea>' +
+      '<div class="actions"><button type="button" class="btn secondary" id="copyBtn">Copy starter prompt</button><span id="copyMsg" class="muted" aria-live="polite"></span></div>' +
+      '<p class="muted">Nothing you pick or type here is saved.</p>';
+    out.querySelector('#starter').value = prompt;
+    out.querySelector('#copyBtn').addEventListener('click', function () {
+      var ta = out.querySelector('#starter'), msg = out.querySelector('#copyMsg');
+      function fallback() { ta.focus(); ta.select(); try { document.execCommand('copy'); msg.textContent = 'Copied.'; } catch (e) { msg.textContent = 'Select the text and copy it.'; } }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(prompt).then(function () { msg.textContent = 'Copied.'; }, fallback);
+      else fallback();
+    });
+    if (!finished) { finished = true; finishStop(i, box); }
+  }
+
+  box.querySelectorAll('[data-task]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      box.querySelectorAll('[data-task]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var k = b.getAttribute('data-task');
+      if (k === 'own') { ownBox.hidden = false; input.focus(); return; }
+      ownBox.hidden = true;
+      show(s.tasks[+k].task);
+    });
+  });
+  function useOwn() {
+    var v = input.value.trim().replace(/[.!?]+$/, '');
+    if (!v) { input.focus(); return; }
+    show(v.charAt(0).toLowerCase() + v.slice(1));
+  }
+  box.querySelector('#useOwn').addEventListener('click', useOwn);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') useOwn(); });
+}
+
+/* ---------- Badge ---------- */
+function renderBadge() {
+  var T = THEMES[state.theme];
+  app.innerHTML = '<div class="wrap badge">' +
+    '<div class="medal">' + emblem(state.theme) + '</div>' +
+    '<p class="eyebrow">' + esc(T.name) + ' · Chapter 1 complete</p>' +
+    '<h1>You earned the Delegation badge</h1>' +
+    '<p class="lead">' + esc(T.finale) + '</p>' +
+    '<div class="card"><h2>What you learned</h2><ul class="learned">' + COURSE.learned.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="card"><h2>' + esc(COURSE.next.title) + '</h2><p>' + esc(COURSE.next.text) + '</p></div>' +
+    '<div class="actions"><button type="button" class="btn" data-go="map">Back to the map</button>' +
+    '<button type="button" class="btn secondary" data-go="home">Try another world</button>' +
+    '<button type="button" class="linkbtn" id="resetBtn">Start over</button></div></div>';
+  var r = document.getElementById('resetBtn'), armed = false, timer;
+  r.addEventListener('click', function () {
+    if (!armed) { armed = true; r.textContent = 'Tap again to erase your progress'; timer = setTimeout(function () { armed = false; r.textContent = 'Start over'; }, 4000); return; }
+    clearTimeout(timer); state.done = {}; save(); go({ name: 'map' });
+  });
+}
+
+/* ---------- Clicks ---------- */
+app.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-pick],[data-go],[data-stop]');
+  if (!el || el.disabled) return;
+  if (el.hasAttribute('data-pick')) { state.theme = el.getAttribute('data-pick'); save(); go({ name: 'map' }); }
+  else if (el.hasAttribute('data-go')) go({ name: el.getAttribute('data-go') });
+  else if (el.hasAttribute('data-stop')) go({ name: 'stop', i: +el.getAttribute('data-stop') });
+});
+themeBtn.addEventListener('click', function () { go({ name: 'home' }); });
+document.getElementById('brandBtn').addEventListener('click', function () { go({ name: state.theme ? 'map' : 'home' }); });
+
+render();
+})();
+</script>
+</body>
+</html>

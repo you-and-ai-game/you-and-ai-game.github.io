@@ -279,6 +279,42 @@ footer p{margin:0 0 .4em}
 
 /* scenes that build up while you sort */
 @media (hover:none) and (pointer:coarse){.kbtip{display:none}}
+/* scene finales (fx) and playful misses (mx); all hidden when Motion is off */
+.pscene .fx{opacity:0}
+.pscene.complete .fx{animation:fxRise 3s ease-out both}
+.pscene.complete .fx.slow{animation-duration:4.6s}
+.pscene .fx.fall,.pscene .fx.burst,.pscene .fx.ripple,.pscene .fx.jump{transform-box:fill-box;transform-origin:50% 50%}
+.pscene.complete .fx.fall{animation-name:fxFall;animation-duration:3.6s;animation-timing-function:linear}
+.pscene.complete .fx.burst{animation-name:fxBurst;animation-duration:1.5s;animation-iteration-count:2}
+.pscene.complete .fx.ripple{animation-name:fxRipple;animation-duration:1.8s}
+.pscene.complete .fx.jump{animation-name:fxJump;animation-duration:2.4s;animation-timing-function:ease-in-out}
+.pscene.complete .fx.streak{animation-name:fxStreak;animation-duration:.8s;animation-timing-function:linear;animation-iteration-count:3}
+.pscene.complete .fx.shoot{animation-name:fxShoot;animation-duration:1.2s;animation-timing-function:ease-in}
+.pscene .mx{visibility:hidden}
+.pscene .mx.go{visibility:visible}
+.pscene .mx .mf,.pscene .mx .mp,.pscene .mx .mfish,.pscene .mx .mfl,.pscene .mx .mgull,.pscene .mx .mdrain,.pscene .mx .mrip{opacity:0}
+.pscene .mx .mp,.pscene .mx .mfish,.pscene .mx .mrip{transform-box:fill-box;transform-origin:50% 50%}
+.pscene .mx .mfl,.pscene .mx .mdrain{transform-box:fill-box;transform-origin:50% 100%}
+.pscene .mx.go .mf{animation:mxFlicker 1.4s ease-out both}
+.pscene .mx.go .mp{animation:mxPuff 1.2s .7s ease-out both}
+.pscene .mx.go .mfish{animation:mxFish 1.6s ease-in-out both}
+.pscene .mx.go .mfl{animation:mxFlower 1.6s ease-in-out both}
+.pscene .mx.go .mgull{animation:mxGull 2.2s linear both}
+.pscene .mx.go .mdrain{animation:mxDrain 1.5s ease-in-out both}
+.pscene .mx.go .mrip{animation:fxRipple 1.4s ease-out both}
+@keyframes fxRise{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,-120px))}}
+@keyframes fxFall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx,20px),190px) rotate(var(--rot,300deg))}}
+@keyframes fxBurst{0%{opacity:1;transform:scale(.1)}60%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes fxRipple{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes fxJump{0%{opacity:0;transform:translate(0,30px) rotate(-50deg)}12%{opacity:1}50%{transform:translate(45px,-38px) rotate(0)}88%{opacity:1}100%{opacity:0;transform:translate(95px,28px) rotate(55deg)}}
+@keyframes fxStreak{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(-260px,0)}}
+@keyframes fxShoot{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(-140px,70px)}}
+@keyframes mxFlicker{0%{opacity:0}10%{opacity:.85}18%{opacity:.15}28%{opacity:.7}38%{opacity:.05}50%{opacity:.45}64%,100%{opacity:0}}
+@keyframes mxPuff{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.8}100%{opacity:0;transform:translate(3px,-16px) scale(1.6)}}
+@keyframes mxFish{0%{opacity:1;transform:translate(-230px,-60px) rotate(20deg)}48%{transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(230px,-70px) rotate(-20deg)}}
+@keyframes mxFlower{0%{opacity:0;transform:translate(0,0) scale(.4)}14%{opacity:1;transform:translate(0,0) scale(1)}48%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:1;transform:translate(230px,-70px) scale(.9)}}
+@keyframes mxGull{0%{opacity:1;transform:translate(0,0)}25%{transform:translate(100px,-6px)}50%{transform:translate(200px,2px)}75%{transform:translate(300px,-5px)}100%{opacity:1;transform:translate(420px,0)}}
+@keyframes mxDrain{0%{opacity:.9;transform:scaleY(0)}25%{transform:scaleY(.45)}40%{transform:scaleY(.25)}55%{transform:scaleY(.4)}100%{opacity:.9;transform:scaleY(0)}}
 .pscene{position:relative;border-radius:var(--r);overflow:hidden;border:2px solid var(--line);margin:6px 0 4px;line-height:0}
 .pscene svg{width:100%;height:auto;display:block}
 .pcap{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:4px 0 12px;font-size:.95rem;min-height:1.5em}
@@ -350,6 +386,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
   <p>Based on <i>AI Fluency: Framework &amp; Foundations</i>, Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic, and on <i>The AI Fluency Framework</i> by Dakan and Feller. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
   <p>This is a free adapted version, rewritten as a game, shared under the same license. It is not an official Anthropic course.</p>
   <p>Your progress and settings are saved only in this browser. Nothing is sent anywhere.</p>
+  <p>Created and developed by Joshua Porter.</p>
 </div></footer>
 
 <script>
@@ -434,7 +471,7 @@ var THEMES = {
         ['g', 'It does. But the app learned from old information, before the bus routes changed this fall. Some facts may be out of date.']] },
       s4: { place: 'Pike Place Market', say: [
         ['g', "Now we're at Pike Place Market in Seattle! The workshop is soon, and there's a lot to do."],
-        ['g', 'Each job you sort adds a flower to a bouquet for the workshop table. Choose who should do each job: you, the app, or both of you together.']] },
+        ['g', 'We have three vases for the workshop tables: one for you, one for together, and one for the app. Each job you sort adds a flower to the vase you choose.']] },
       s5: { place: 'On the Ferry', say: [
         ['g', "We're crossing Puget Sound on the ferry. Keep your eyes on the water!"],
         ['g', 'People work with AI in three main ways. Sort each card, and watch the water for sea life.']] },
@@ -443,7 +480,7 @@ var THEMES = {
         ['g', "Now it's your turn. Make a plan for a real task from your own life. Each step you place lights up the city."]] }
     },
     scenes: {
-      s4: { label: 'Flowers', done: 'Your bouquet is ready for the workshop table!' },
+      s4: { label: 'Flowers', done: 'Your vases are ready for the workshop tables!' },
       s5: { label: 'Sea life spotted', done: 'You spotted six kinds of sea life!', facts: [
         'An orca! Orcas live in family groups called pods.',
         'A harbor seal! Seals rest on rocks and beaches between swims.',
@@ -644,29 +681,48 @@ var SEA = [
   [250, 72, '', '<ellipse cx="0" cy="18" rx="16" ry="3" fill="none" stroke="#cfe6f0" stroke-width="1.5"/><path d="M-3 18V4H3V18Z" fill="#2b3a44"/><path d="M0 4Q-6 -4 -24 -6Q-12 2 -2 8ZM0 4Q6 -4 24 -6Q12 2 2 8Z" fill="#2b3a44"/>'],
   [40, 108, ' rotate(-25)', '<path d="M-14 0Q0 -9 14 0Q0 9 -14 0Z" fill="#c9d3da"/><path d="M-6 1Q3 -4 12 1Q3 5 -6 1Z" fill="#d9573b" opacity=".75"/><path d="M14 0L21 -6V6Z" fill="#9aa8b2"/><circle cx="-8" cy="-1" r="1.3" fill="#111"/>']
 ];
+/* Finale effects (class "fx") play once when a scene is complete.
+   "Miss" effects (class "mx") play when a card goes in a group that doesn't fit.
+   They are playful, never a penalty, and they are hidden when Motion is off. */
+function fxs(cls, style, inner) { return '<g class="fx' + (cls ? ' ' + cls : '') + '" style="' + style + '">' + inner + '</g>'; }
+function ripple(x, y, rx, ry, col, delay) { return at(x, y, fxs('ripple', 'animation-delay:' + delay + 's', '<ellipse rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + col + '" stroke-width="2"/>')); }
+function mx(attr, inner) { return '<g class="mx" ' + attr + '>' + inner + '</g>'; }
+function puff(x, y) { return at(x, y, '<g class="mp"><circle r="4" fill="#a8a4b0"/><circle cx="4" cy="-3" r="3" fill="#a8a4b0"/><circle cx="-3" cy="-4" r="2.5" fill="#a8a4b0"/></g>'); }
+function shooter(x, y, delay) { return at(x, y, fxs('shoot', 'animation-delay:' + delay + 's', '<path d="M0 0L28 -14" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle r="2" fill="#fff"/>')); }
+var FISH = '<path d="M-16 0L-27 -8L-24 0L-27 8Z" fill="#8fa0ad"/><ellipse cx="0" cy="0" rx="17" ry="7" fill="#b9c6cf"/><path d="M-12 2Q0 7 14 2" stroke="#e8a7a0" stroke-width="2.5" fill="none"/><circle cx="10" cy="-2" r="1.8" fill="#111"/><path d="M-3 -6L3 -12L6 -5Z" fill="#8fa0ad"/>';
+var GULL = '<path d="M-11 0Q-5 -7 0 0Q5 -7 11 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-11 0Q-5 -7 0 0Q5 -7 11 0" stroke="#5a6670" stroke-width=".8" fill="none"/>';
 function sceneArt(k, sid, n) {
-  var o = '', i, x, y, key = k + '-' + sid;
+  var o = '', i, j, x, y, r, key = k + '-' + sid;
   if (key === 'road-s4') { /* Lantern Night: each job lights a lantern over the market square */
     o += '<defs><linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26244a"/><stop offset="1" stop-color="#a8604a"/></linearGradient><radialGradient id="sg1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="url(#sc1)"/><g class="fin">' + dots(11, 14, 50) + '</g>';
     o += '<path d="M0 160V122L18 108L36 122V112H58V98L76 84L94 98V124H112V104L132 90L152 104V128H176V110H198V94L220 78L242 94V120H264V104L286 90L308 104V122H330V110L346 98L360 110V160Z" fill="#1d1828"/>';
     o += '<g class="fin" fill="#ffc45a"><rect x="66" y="104" width="6" height="7"/><rect x="128" y="108" width="6" height="7"/><rect x="214" y="98" width="6" height="7"/><rect x="282" y="108" width="6" height="7"/><rect x="342" y="114" width="5" height="6"/></g>';
+    r = rnd(31); /* finale: sky lanterns float up from the rooftops */
+    for (i = 0; i < 7; i++) { x = 30 + i * 48 + Math.round(r() * 16); o += at(x, 118, fxs('slow', '--dx:' + Math.round(r() * 30 - 15) + 'px;--dy:-' + (120 + Math.round(r() * 30)) + 'px;animation-delay:' + (i * .22).toFixed(2) + 's', '<circle cy="4" r="10" fill="url(#sg1)"/><path d="M-4 0H4L3 9H-3Z" fill="#ffc45a"/>')); }
     o += '<rect x="15" y="30" width="6" height="130" fill="#3b2c1a"/><rect x="339" y="30" width="6" height="130" fill="#3b2c1a"/><path d="M20 36Q180 96 340 36" stroke="#3b2c1a" stroke-width="1.5" fill="none"/>';
     for (i = 0; i < n; i++) {
       var tt = (i + 1) / (n + 1), qa = (1 - tt) * (1 - tt), qb = 2 * (1 - tt) * tt, qc = tt * tt;
       x = Math.round(qa * 20 + qb * 180 + qc * 340); y = Math.round(qa * 36 + qb * 96 + qc * 36);
       o += '<path d="M' + x + ' ' + y + 'v7" stroke="#3b2c1a" stroke-width="1.2"/><rect x="' + (x - 6) + '" y="' + (y + 7) + '" width="12" height="16" rx="4" fill="#4b3f35" stroke="#2a2119"/>';
       o += pi(i, '<circle cx="' + x + '" cy="' + (y + 15) + '" r="24" fill="url(#sg1)"/><rect x="' + (x - 6) + '" y="' + (y + 7) + '" width="12" height="16" rx="4" fill="#ffc45a" stroke="#b5762a"/><path d="M' + (x - 6) + ' ' + (y + 12) + 'h12M' + (x - 6) + ' ' + (y + 18) + 'h12" stroke="#e09a3a"/>');
+      /* miss: the lantern flickers, then goes out with a puff of smoke */
+      o += mx('data-i="' + i + '"', '<rect class="mf" x="' + (x - 6) + '" y="' + (y + 7) + '" width="12" height="16" rx="4" fill="#e0a64a"/>' + puff(x, y + 3));
     }
   } else if (key === 'road-s5') { /* Beacon fires: each card lights the next hilltop beacon */
     o += '<defs><linearGradient id="sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2340"/><stop offset="1" stop-color="#c27a52"/></linearGradient><radialGradient id="sg2"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="url(#sc2)"/><g class="fin">' + dots(12, 16, 60) + '<circle cx="300" cy="24" r="10" fill="#f4ecd0"/></g>';
     o += '<path d="M0 100Q60 70 120 90T240 72T360 66V160H0Z" fill="#4a4a5e"/><path d="M0 125Q80 98 170 112T360 98V160H0Z" fill="#3a3a4a"/><path d="M0 146Q90 126 200 140T360 132V160H0Z" fill="#2a2a36"/>';
     var BK = [[40, 140, 1], [104, 118, .9], [164, 110, .8], [222, 92, .7], [272, 80, .6], [322, 70, .5]];
+    r = rnd(32);
     for (i = 0; i < n; i++) {
       var bk = BK[i], sc = ' scale(' + bk[2] + ')';
       o += at(bk[0], bk[1], '<path d="M-10 0L0 -6L10 0Z" fill="#2a1f17"/><path d="M-8 0L8 -5M-8 -5L8 0" stroke="#6b4a2a" stroke-width="2"/>', sc);
       o += at(bk[0], bk[1], pi(i, '<circle cx="0" cy="-14" r="24" fill="url(#sg2)"/><path class="flick" d="M-7 -3Q-8 -16 0 -28Q8 -16 7 -3Z" fill="#ff9a3c"/><path d="M-3 -3Q-4 -11 0 -18Q4 -11 3 -3Z" fill="#ffe08a"/>'), sc);
+      /* miss: a small flame sputters out */
+      o += at(bk[0], bk[1], mx('data-i="' + i + '"', '<path class="mf" d="M-4 -3Q-5 -10 0 -16Q5 -10 4 -3Z" fill="#ff9a3c"/>' + puff(0, -14)), sc);
+      /* finale: sparks rise from every beacon, in a wave along the chain */
+      for (j = 0; j < 3; j++) o += at(bk[0], Math.round(bk[1] - 22 * bk[2]), fxs('', '--dx:' + Math.round(r() * 24 - 12) + 'px;--dy:-' + (40 + Math.round(r() * 20)) + 'px;animation-delay:' + (i * .25 + j * .2).toFixed(2) + 's', '<circle r="1.7" fill="#ffd27a"/>'));
     }
   } else if (key === 'road-s6') { /* The Waystone: each plan step carves a glowing rune */
     o += '<defs><linearGradient id="sc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20304a"/><stop offset="1" stop-color="#5d6f80"/></linearGradient><radialGradient id="sg3"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>';
@@ -678,28 +734,54 @@ function sceneArt(k, sid, n) {
       o += '<circle cx="180" cy="' + y + '" r="11" fill="#7f7a70"/>';
       o += at(180, y, pi(i, '<path d="' + R[i % R.length] + '" stroke="#ffd27a" stroke-width="7" opacity=".35" fill="none" stroke-linecap="round"/><path d="' + R[i % R.length] + '" stroke="#fff3c4" stroke-width="2.6" fill="none" stroke-linecap="round"/>'));
     }
-  } else if (key === 'hood-s4') { /* Pike Place: each job adds a flower to a bouquet */
+    /* finale: rings of light pulse out from the stone, and sparkles drift up */
+    for (i = 0; i < 3; i++) o += ripple(180, 84, 46, 70, '#ffd27a', i * .6);
+    r = rnd(33);
+    for (i = 0; i < 8; i++) o += at(130 + Math.round(r() * 100), 130, fxs('slow', '--dx:' + Math.round(r() * 20 - 10) + 'px;--dy:-' + (80 + Math.round(r() * 40)) + 'px;animation-delay:' + (.3 + i * .25).toFixed(2) + 's', '<path d="' + starP(0, 0, 4) + '" fill="#fff3c4"/>'));
+  } else if (key === 'hood-s4') { /* Pike Place: three vases, one per group, fill with flowers */
     o += '<rect width="360" height="160" fill="#f6efe4"/>';
     for (i = 0; i < 12; i++) o += '<rect x="' + (i * 30) + '" y="0" width="30" height="20" fill="' + (i % 2 ? '#f3e6d0' : '#c8553d') + '"/>';
     o += '<path d="M0 20H360" stroke="#a3402c" stroke-width="2"/><rect y="140" width="360" height="20" fill="#9c7350"/>';
-    o += '<g><rect x="30" y="112" width="34" height="28" rx="3" fill="#7d8a99"/>' + flower(38, 104, '#e88fb0') + flower(56, 100, '#f2c14e') + '<rect x="296" y="112" width="34" height="28" rx="3" fill="#7d8a99"/>' + flower(304, 102, '#8e6cc2') + flower(322, 106, '#d94f4f') + '</g>';
-    var F = [[150, 66, '#d94f4f'], [180, 56, '#f2c14e'], [210, 66, '#8e6cc2'], [163, 38, '#e88fb0'], [197, 36, '#f08a3c'], [226, 46, '#f4f1ea']];
-    for (i = 0; i < n; i++) {
-      var f = F[i];
-      o += pi(i, '<path d="M' + f[0] + ' ' + f[1] + 'Q' + Math.round((f[0] + 180) / 2) + ' ' + Math.round((f[1] + 110) / 2 + 6) + ' 180 112" stroke="#4f8a4a" stroke-width="3" fill="none"/><ellipse cx="' + Math.round((f[0] + 180) / 2 + 5) + '" cy="' + Math.round((f[1] + 112) / 2 + 6) + '" rx="6" ry="3" fill="#5e9a52" transform="rotate(-30 ' + Math.round((f[0] + 180) / 2 + 5) + ' ' + Math.round((f[1] + 112) / 2 + 6) + ')"/>' + flower(f[0], f[1], f[2]));
-    }
-    o += '<path d="M132 84L228 84L194 150H166Z" fill="#d9b98c" stroke="#b8956a" stroke-width="2"/><path d="M132 84L180 100L228 84" fill="none" stroke="#b8956a" stroke-width="1.5"/>';
-    o += '<g class="fin"><path d="M180 118l-16-9v18zM180 118l16-9v18z" fill="#c8553d"/><circle cx="180" cy="118" r="4" fill="#a3402c"/><g fill="#f2c14e"><path d="' + starP(118, 46, 6) + '"/><path d="' + starP(250, 34, 7) + '"/><path d="' + starP(262, 96, 5) + '"/></g></g>';
+    var VZ = [['me', 62, 'You', '#8fbfd2', '#5f93a8'], ['tog', 180, 'Together', '#a9d1a6', '#6f9d6c'], ['ai', 298, 'AI', '#cdb3e0', '#9a7cb4']];
+    var FO = [[0, -30], [-15, -20], [15, -20], [-8, -46], [9, -48], [0, -62]];
+    var FC = ['#d94f4f', '#f2c14e', '#8e6cc2', '#e88fb0', '#f08a3c', '#f4f1ea'];
+    VZ.forEach(function (v, vi) {
+      var vx = v[1];
+      for (var q = 0; q < n; q++) {
+        var fo = FO[q % FO.length], fx0 = vx + fo[0], fy0 = 104 + fo[1];
+        o += '<g class="pi" data-b="' + v[0] + '" data-k="' + q + '"><path d="M' + fx0 + ' ' + fy0 + 'Q' + Math.round((fx0 + vx) / 2) + ' ' + Math.round((fy0 + 112) / 2) + ' ' + vx + ' 112" stroke="#4f8a4a" stroke-width="3" fill="none"/>' + flower(fx0, fy0, FC[(q + vi * 2) % FC.length]) + '</g>';
+      }
+      o += '<path d="M' + (vx - 20) + ' 100L' + (vx + 20) + ' 100L' + (vx + 25) + ' 140H' + (vx - 25) + 'Z" fill="' + v[3] + '" stroke="' + v[4] + '" stroke-width="2"/><ellipse cx="' + vx + '" cy="100" rx="21" ry="4" fill="' + v[4] + '"/><path d="M' + (vx - 13) + ' 108L' + (vx - 16) + ' 132" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>';
+      o += '<text x="' + vx + '" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + v[2] + '</text>';
+      o += '<g class="fin"><path d="M' + vx + ' 118l-12-7v14zM' + vx + ' 118l12-7v14z" fill="#c8553d"/><circle cx="' + vx + '" cy="118" r="3.5" fill="#a3402c"/></g>';
+      /* miss: a flower lands in this vase, then a flying market fish swoops in and steals it */
+      o += mx('data-b="' + v[0] + '"', at(vx, 72, '<g class="mfl"><path d="M0 0Q2 14 0 28" stroke="#4f8a4a" stroke-width="3" fill="none"/>' + flower(0, 0, '#e88fb0') + '</g>') + at(vx, 66, '<g class="mfish"><g transform="scale(1.35)">' + FISH + '</g></g>'));
+    });
+    /* finale: flower petals rain down like confetti */
+    r = rnd(34);
+    for (i = 0; i < 26; i++) o += at(Math.round(r() * 360), -8, fxs('fall', '--dx:' + Math.round(r() * 60 - 30) + 'px;--rot:' + Math.round(r() * 600 - 300) + 'deg;animation-delay:' + (r() * 1.6).toFixed(2) + 's', '<ellipse rx="4" ry="2.4" fill="' + FC[i % FC.length] + '"/>'));
   } else if (key === 'hood-s5') { /* The ferry: each card reveals Puget Sound sea life */
     o += '<defs><linearGradient id="sc5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9cbd"/><stop offset="1" stop-color="#1d4a66"/></linearGradient></defs>';
     o += '<rect width="360" height="46" fill="#d7eaf2"/><path d="M0 46L30 32L55 40L90 26L120 38L150 30L190 46Z" fill="#b8c8d0"/><rect y="44" width="360" height="116" fill="url(#sc5)"/>';
     o += '<path d="M20 64h30M92 98h40M224 122h50M300 92h30M150 148h40" stroke="#9cc8de" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
     o += at(226, 30, '<path d="M0 10H70L62 18H8Z" fill="#fff"/><rect x="10" y="3" width="48" height="7" fill="#f2f2f2"/><rect x="30" y="-3" width="8" height="6" fill="#1d6b58"/><path d="M8 15H62" stroke="#1d6b58" stroke-width="1.5"/>');
     o += '<g class="fin" fill="#fff" opacity=".85"><path d="' + starP(140, 70, 4) + '"/><path d="' + starP(290, 112, 5) + '"/><path d="' + starP(60, 140, 4) + '"/></g>';
-    for (i = 0; i < n; i++) o += at(SEA[i][0], SEA[i][1], pi(i, SEA[i][3]), SEA[i][2]);
+    for (i = 0; i < n; i++) {
+      o += at(SEA[i][0], SEA[i][1], pi(i, SEA[i][3]), SEA[i][2]);
+      /* miss: just a splash, and a seagull flies past */
+      o += mx('data-i="' + i + '"', at(SEA[i][0], SEA[i][1] + 8, '<ellipse class="mrip" rx="14" ry="4" fill="none" stroke="#fff" stroke-width="2"/>') + at(-20, 24, '<g class="mgull">' + GULL + '</g>'));
+    }
+    /* finale: an orca leaps out of the water */
+    o += ripple(142, 104, 16, 4, '#fff', .2) + at(140, 96, fxs('jump', 'animation-delay:.2s', SEA[0][3])) + ripple(236, 120, 18, 5, '#fff', 2.3);
   } else if (key === 'hood-s6') { /* Kerry Park at dusk: each plan step lights up a building */
     o += '<defs><linearGradient id="sc6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28345e"/><stop offset="1" stop-color="#e59a74"/></linearGradient></defs>';
     o += '<rect width="360" height="160" fill="url(#sc6)"/><g class="fin">' + dots(13, 12, 50) + '</g>';
+    /* finale: fireworks over the city */
+    [[62, 28, '#ff6b6b', 0], [150, 22, '#ffd88a', .45], [200, 34, '#6fe3d6', .8], [284, 24, '#f6b8c0', 1.25], [112, 30, '#9b8cff', 1.6], [334, 30, '#ffd88a', 1.9]].forEach(function (f) {
+      var rays = '';
+      for (var q = 0; q < 14; q++) { var an = q * Math.PI / 7, cs = Math.cos(an), sn = Math.sin(an); rays += '<path d="M' + (5 * cs).toFixed(1) + ' ' + (5 * sn).toFixed(1) + 'L' + (22 * cs).toFixed(1) + ' ' + (22 * sn).toFixed(1) + '" stroke="' + f[2] + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="' + (24 * cs).toFixed(1) + '" cy="' + (24 * sn).toFixed(1) + '" r="1.6" fill="' + f[2] + '"/>'; }
+      o += at(f[0], f[1], fxs('burst', 'animation-delay:' + f[3] + 's', rays + '<circle r="2" fill="#fff"/>'));
+    });
     o += '<path d="M240 106L292 60L306 55L320 61L360 94V106Z" fill="#7a86a8"/><path d="M282 68L292 60L306 55L320 61L330 70L316 66L306 72L296 66Z" fill="#fff"/><path class="fin" d="M282 68L292 60L306 55L320 61L330 70L316 66L306 72L296 66Z" fill="#f6b8c0"/>';
     var H = [62, 84, 54, 96, 72, 66], step = 208 / n, w = Math.round(step - 8);
     for (i = 0; i < n; i++) {
@@ -713,21 +795,33 @@ function sceneArt(k, sid, n) {
   } else if (key === 'star-s4') { /* Supply Deck: each job loads a clean fuel cell */
     o += '<defs><linearGradient id="sf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#86e6ae"/><stop offset="1" stop-color="#6fe3d6"/></linearGradient><radialGradient id="sfg"><stop offset="0" stop-color="#6fe3d6" stop-opacity=".7"/><stop offset="1" stop-color="#6fe3d6" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(21, 40, 160);
+    /* finale: the engines fire and stars stream past */
+    r = rnd(35);
+    for (i = 0; i < 14; i++) o += at(250 + Math.round(r() * 110), 8 + Math.round(r() * 144), fxs('streak', 'animation-delay:' + (r() * .8).toFixed(2) + 's', '<path d="M0 0H' + (24 + Math.round(r() * 36)) + '" stroke="#c9cfee" stroke-width="1.5" stroke-linecap="round"/>'));
     o += '<g class="fin"><circle cx="26" cy="85" r="24" fill="url(#sfg)"/><path class="flick" d="M34 79L2 85L34 91Z" fill="#6fe3d6"/></g>';
     o += '<path d="M40 85L150 70L180 85L150 100Z" fill="#dfe6ff"/><path d="M80 77L110 50L125 74ZM80 93L110 120L125 96Z" fill="#a9b3e6"/><circle cx="150" cy="85" r="5" fill="#6fe3d6"/><rect x="34" y="78" width="8" height="14" rx="2" fill="#7d86b8"/>';
     o += '<path d="M214 85H186" stroke="#6fe3d6" stroke-width="3" stroke-dasharray="4 3"/><rect x="214" y="44" width="130" height="82" rx="10" fill="#151c38" stroke="#6fe3d6" stroke-width="2"/>';
-    for (i = 0; i < n; i++) { x = 222 + i * 20; o += '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="#1f2950"/>' + pi(i, '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="url(#sf)"/>', 'fillup'); }
+    for (i = 0; i < n; i++) {
+      x = 222 + i * 20;
+      o += '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="#1f2950"/>' + pi(i, '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="url(#sf)"/>', 'fillup');
+      /* miss: the cell sputters halfway, then drains */
+      o += mx('data-i="' + i + '"', '<rect class="mdrain" x="' + x + '" y="52" width="16" height="66" rx="3" fill="#ffb86b"/>');
+    }
     o += '<text x="279" y="142" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#86e6ae" font-family="system-ui,sans-serif">CLEAN FUEL</text>';
   } else if (key === 'star-s5') { /* Navigation: each card plots the next star on the route */
     o += '<defs><radialGradient id="sng"><stop offset="0" stop-color="#6fe3d6" stop-opacity=".6"/><stop offset="1" stop-color="#6fe3d6" stop-opacity="0"/></radialGradient></defs>';
-    o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(22, 50, 160);
+    o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(22, 50, 160) + shooter(250, 20, 1.2);
     o += '<circle class="fin" cx="338" cy="26" r="20" fill="url(#sng)"/><circle cx="338" cy="26" r="10" fill="none" stroke="#c9cfee" stroke-width="3"/><circle cx="338" cy="26" r="3.5" fill="#c9cfee"/>';
     var W = [[24, 128], [78, 104], [126, 118], [176, 80], [226, 96], [276, 56], [324, 34]];
     for (i = 0; i < n; i++) {
       var p0 = W[i], p1 = W[i + 1];
       o += pi(i, '<path d="M' + p0[0] + ' ' + p0[1] + 'L' + p1[0] + ' ' + p1[1] + '" stroke="#6fe3d6" stroke-width="2" stroke-dasharray="5 4" fill="none"/><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="12" fill="url(#sng)"/><path d="' + starP(p1[0], p1[1], 7) + '" fill="#fff"/>');
+      /* miss: the course line drifts off target and fades */
+      o += mx('data-i="' + i + '"', '<path class="mf" d="M' + p0[0] + ' ' + p0[1] + 'L' + p1[0] + ' ' + Math.min(154, p1[1] + 36) + '" stroke="#ffb86b" stroke-width="2" stroke-dasharray="5 4" fill="none"/>');
     }
     o += '<g class="mover"><g transform="translate(24,128) rotate(-17)"><path d="M-10 0L8 -4L14 0L8 4Z" fill="#e3e8ff"/><circle cx="-11" cy="0" r="2.5" fill="#6fe3d6"/></g></g>';
+    /* finale: the ship arrives and the outpost signals hello */
+    o += ripple(338, 26, 14, 14, '#6fe3d6', 2.4) + ripple(338, 26, 14, 14, '#6fe3d6', 2.9);
   } else { /* star-s6 Command Deck: each plan step lights a star in your constellation */
     o += '<defs><radialGradient id="scg"><stop offset="0" stop-color="#9b8cff" stop-opacity=".6"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(23, 60, 160);
@@ -735,24 +829,41 @@ function sceneArt(k, sid, n) {
     for (i = 0; i < n; i++) {
       var cc = C[i], line = i > 0 ? '<path d="M' + C[i - 1][0] + ' ' + C[i - 1][1] + 'L' + cc[0] + ' ' + cc[1] + '" stroke="#9b8cff" stroke-width="1.6" fill="none"/>' : '';
       o += pi(i, line + '<circle cx="' + cc[0] + '" cy="' + cc[1] + '" r="14" fill="url(#scg)"/><path d="' + starP(cc[0], cc[1], 8) + '" fill="#fff"/>');
+      o += ripple(cc[0], cc[1], 12, 12, '#c9bfff', i * .25);
     }
+    /* finale: shooting stars */
+    o += shooter(320, 18, .4) + shooter(210, 14, 1.1) + shooter(360, 70, 1.8);
     o += '<text class="fin" x="180" y="148" text-anchor="middle" fill="#6fe3d6" font-size="11" font-weight="700" letter-spacing="3" font-family="system-ui,sans-serif">YOUR PLAN</text>';
   }
   return '<svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + o + '</svg>';
 }
+var FIN_SFX = { 'road-s4': 'chime', 'road-s5': 'whoosh', 'road-s6': 'shimmer', 'hood-s4': 'chime', 'hood-s5': 'splash', 'hood-s6': 'pops', 'star-s4': 'whoosh', 'star-s5': 'chime', 'star-s6': 'shimmer' };
+var MISS_SFX = { 'road-s4': 'fizz', 'road-s5': 'fizz', 'hood-s4': 'swish', 'hood-s5': 'swish', 'star-s4': 'fizz' };
 function makeScene(container, k, sid, n) {
-  var meta = THEMES[k].scenes[sid], count = 0;
+  var meta = THEMES[k].scenes[sid], count = 0, per = {}, key = k + '-' + sid;
   container.insertAdjacentHTML('beforeend', '<div class="pscene">' + sceneArt(k, sid, n) + '</div><p class="pcap"><span class="plabel"></span><span class="pfact" aria-live="polite"></span></p>');
   var wraps = container.querySelectorAll('.pscene'), wrap = wraps[wraps.length - 1];
   var labs = container.querySelectorAll('.pcap'), cap = labs[labs.length - 1], lab = cap.querySelector('.plabel'), fact = cap.querySelector('.pfact');
+  var byGroup = !!wrap.querySelector('.pi[data-b]');
   function label() { lab.textContent = meta.label + ': ' + count + ' of ' + n; }
   label();
   return {
-    step: function () {
-      var p = wrap.querySelector('.pi[data-i="' + count + '"]'); if (p) p.classList.add('on');
+    /* b = the group the card went into (some scenes, like the vases, fill per group) */
+    step: function (b) {
+      var p = byGroup ? wrap.querySelector('.pi[data-b="' + b + '"][data-k="' + (per[b] || 0) + '"]') : wrap.querySelector('.pi[data-i="' + count + '"]');
+      per[b] = (per[b] || 0) + 1;
+      if (p) p.classList.add('on');
+      sfx('step', count);
       count++; label(); fact.textContent = meta.facts ? (meta.facts[count - 1] || '') : '';
     },
-    complete: function () { wrap.classList.add('complete'); fact.textContent = meta.done; }
+    miss: function (b) {
+      sfx(MISS_SFX[key] || 'oops');
+      var m = wrap.querySelector('.mx[data-b="' + b + '"]') || wrap.querySelector('.mx[data-i="' + count + '"]');
+      if (!m) return;
+      m.classList.remove('go'); void m.getBoundingClientRect(); m.classList.add('go');
+      clearTimeout(m._t); m._t = setTimeout(function () { m.classList.remove('go'); }, 2400);
+    },
+    complete: function () { wrap.classList.add('complete'); fact.textContent = meta.done; sfx(FIN_SFX[key] || 'chime'); }
   };
 }
 
@@ -887,7 +998,7 @@ var COURSE = {
    ============================================================ */
 var STOPS = COURSE.stops, N = STOPS.length;
 var STORE = 'aif-journey-proto-v2';
-var state = { theme: null, done: {}, avatar: 0, fs: 'm', motion: null, speak: true };
+var state = { theme: null, done: {}, avatar: 0, fs: 'm', motion: null, speak: true, sound: false };
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (saved && typeof saved === 'object') {
@@ -897,6 +1008,7 @@ try {
     if (['m', 'l', 'xl'].indexOf(saved.fs) > -1) state.fs = saved.fs;
     if (saved.motion === 'on' || saved.motion === 'off') state.motion = saved.motion;
     if (saved.speak === false) state.speak = false;
+    if (saved.sound === true) state.sound = true;
   }
 } catch (e) {}
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
@@ -923,6 +1035,52 @@ function later(ms) { return new Promise(function (res) { setTimeout(res, calm() 
 function sayBtn(text) { return canSpeak ? '<button type="button" class="say" data-say="' + esc(text) + '" aria-label="Listen">' + ICONS.speak + '</button>' : ''; }
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ---------- sound effects (off unless the player turns them on in Settings) ----------
+   All sounds are made by the browser (Web Audio). There are no sound files to load. */
+var actx = null;
+function audio() {
+  if (!state.sound) return null;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch (e) { return null; }
+}
+function tone(f, at, dur, type, vol, f2) {
+  var c = audio(); if (!c) return;
+  var t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .1, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+function hiss(at, dur, vol, f1, f2, q) {
+  var c = audio(); if (!c) return;
+  var t0 = c.currentTime + at, len = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  var src = c.createBufferSource(), flt = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = buf; flt.type = 'bandpass'; flt.Q.value = q || 1.2;
+  flt.frequency.setValueAtTime(f1, t0); flt.frequency.exponentialRampToValueAtTime(f2 || f1, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .1, t0 + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  src.connect(flt); flt.connect(g); g.connect(c.destination); src.start(t0); src.stop(t0 + dur + .05);
+}
+var SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+var SFX = {
+  pick: function () { tone(740, 0, .07, 'triangle', .07); },
+  good: function () { tone(660, 0, .14, 'sine', .11); tone(990, .08, .22, 'sine', .09); },
+  oops: function () { tone(330, 0, .16, 'sine', .07); tone(262, .11, .22, 'sine', .06); },
+  fizz: function () { hiss(0, .45, .07, 2600, 900, 1.5); tone(220, 0, .35, 'sine', .04, 120); },
+  swish: function () { hiss(0, .55, .11, 500, 2800, .9); tone(500, .3, .18, 'triangle', .05, 900); },
+  step: function (k) { var f = SCALE[(k || 0) % SCALE.length]; tone(f, 0, .3, 'triangle', .1); tone(f * 2, .01, .18, 'sine', .025); },
+  chime: function () { [0, 2, 4, 5, 7].forEach(function (n, k) { tone(SCALE[n], k * .09, .5, 'triangle', .08); }); },
+  shimmer: function () { for (var k = 0; k < 10; k++) tone(SCALE[k % 8] * 2, k * .05, .25, 'sine', .035); },
+  whoosh: function () { hiss(0, 1.1, .12, 300, 2400, .8); tone(110, 0, 1, 'sawtooth', .02, 220); },
+  splash: function () { hiss(0, .5, .16, 1800, 500, .7); hiss(.25, .7, .08, 900, 300, .6); },
+  pops: function () { [0, .45, .8, 1.25, 1.6, 1.9].forEach(function (d, k) { hiss(d, .25, .16, 700 + k * 150, 200, 1.5); for (var j = 0; j < 4; j++) tone(1400 + Math.random() * 900, d + .12 + j * .04, .2, 'sine', .02); }); },
+  fanfare: function () { [[0, 0], [2, .12], [4, .24], [7, .36]].forEach(function (x) { tone(SCALE[x[0]], x[1], .45, 'triangle', .1); }); tone(SCALE[7], .5, .9, 'triangle', .1); tone(SCALE[4], .5, .9, 'sine', .05); }
+};
+function sfx(name, arg) { if (!state.sound) return; try { SFX[name](arg); } catch (e) {} }
 
 /* Drag and drop that works with a mouse, a finger, or a pen.
    Tapping still works too (the element stays a normal button).
@@ -1022,6 +1180,7 @@ function renderSettings() {
   setPanel.innerHTML = '<h2>Settings</h2>' +
     '<fieldset><legend>Text size</legend><div class="choices">' + ch('fs', 'm', 'Normal', state.fs === 'm') + ch('fs', 'l', 'Large', state.fs === 'l') + ch('fs', 'xl', 'Extra large', state.fs === 'xl') + '</div></fieldset>' +
     '<fieldset><legend>Motion</legend><div class="choices">' + ch('motion', 'on', 'On', motionOn) + ch('motion', 'off', 'Off', !motionOn) + '</div></fieldset>' +
+    '<fieldset><legend>Sound effects</legend><div class="choices">' + ch('sound', 'on', 'On', state.sound) + ch('sound', 'off', 'Off', !state.sound) + '</div></fieldset>' +
     (canSpeak ? '<fieldset><legend>Read-aloud buttons</legend><div class="choices">' + ch('speak', 'on', 'Show', state.speak) + ch('speak', 'off', 'Hide', !state.speak) + '</div></fieldset>' : '') +
     (doneCount() ? '<div class="actions"><button type="button" class="linkbtn" data-act="reset">Start over</button></div>' : '') +
     '<button type="button" class="btn small" data-act="close">Close</button>';
@@ -1037,6 +1196,7 @@ setPanel.addEventListener('click', function (e) {
   if (b.dataset.fs) { state.fs = b.dataset.fs; }
   else if (b.dataset.motion) { state.motion = b.dataset.motion; }
   else if (b.dataset.speak) { state.speak = b.dataset.speak === 'on'; }
+  else if (b.dataset.sound) { state.sound = b.dataset.sound === 'on'; sfx('good'); }
   else if (b.dataset.act === 'close') { openSettings(false); setBtn.focus(); return; }
   else if (b.dataset.act === 'reset') {
     if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to erase your progress'; setTimeout(function () { resetArmed = false; if (b.isConnected) b.textContent = 'Start over'; }, 4000); return; }
@@ -1127,7 +1287,7 @@ function renderHome() {
     '<h1>' + (returnTo ? 'Choose a world' : 'Learn to work well with AI') + '</h1>' +
     (returnTo ? '<p class="lead">Pick any world. You will go right back to where you were. Your progress stays with you.</p>'
       : '<p class="lead">Play a short game based on the <i>AI Fluency</i> course. Choose a world. The lessons are the same in every world. You can change worlds at any time.</p>') + '</section>' +
-    (returnTo ? '' : '<p class="banner">Prototype: this version has Level 1 (Delegation) only. Look and words may change. Use <b>Settings</b> for bigger text, less motion, or read-aloud buttons.</p>') +
+    (returnTo ? '' : '<p class="banner">Prototype: this version has Level 1 (Delegation) only. Look and words may change. Use <b>Settings</b> for bigger text, less motion, sound effects, or read-aloud buttons.</p>') +
     '<div class="worlds" role="list">' + cards + '</div></div>';
 }
 
@@ -1239,6 +1399,7 @@ function finishStop(i) {
   state.done[s.id] = true; save();
   if (first) justEarned = s.id;
   stepOn(3);
+  if (!(W.scenes && W.scenes[s.id])) sfx('chime');   /* scene parts play their own finale sound */
   var prize = document.getElementById('prize'); prize.hidden = false;
   var n = doneCount(), all = n === N;
   prize.innerHTML = (s.real ? '<div class="real"><p class="label">In real life ' + sayBtn(tp(s.real)) + '</p><p>' + t(s.real) + '</p></div>' : '') +
@@ -1271,12 +1432,13 @@ function mountMatch(i, box) {
       [a, b].forEach(function (x) { x.dataset.m = num; x.classList.add('m' + num, 'matched-now'); x.setAttribute('aria-disabled', 'true'); });
       var p = s.pairs[+a.dataset.k];
       out.innerHTML = fb('good', 'Match!', '<b>' + esc(p[0]) + ':</b> ' + t(p[1]));
+      sfx('step', 3 - left);
       if (--left === 0) {
         box.querySelector('.after').innerHTML = '<p class="key">' + t(s.after) + ' ' + sayBtn(tp(s.after)) + '</p>';
         finishStop(i);
       }
     } else {
-      shake(a); shake(b);
+      shake(a); shake(b); sfx('oops');
       out.innerHTML = fb('bad', 'Not a match', 'Try another one.');
     }
   }
@@ -1286,7 +1448,7 @@ function mountMatch(i, box) {
       if (!sel || sel.dataset.side === b.dataset.side) {
         if (sel) sel.setAttribute('aria-pressed', 'false');
         if (sel === b) { sel = null; return; }
-        sel = b; b.setAttribute('aria-pressed', 'true'); return;
+        sel = b; b.setAttribute('aria-pressed', 'true'); sfx('pick'); return;
       }
       tryPair(sel, b);
     });
@@ -1315,13 +1477,13 @@ function mountGather(i, box) {
       out.innerHTML = fb('good', 'Good choice', t(c.fb));
       var count = got;
       (dropped ? Promise.resolve() : fly(b, slot)).then(function () {
-        b.hidden = true; slot.textContent = tp(c.t); slot.classList.add('full');
+        b.hidden = true; slot.textContent = tp(c.t); slot.classList.add('full'); sfx('step', count - 1);
         bump(document.getElementById('bagIcon'));
         document.getElementById('bagCount').textContent = count + ' of 3';
         if (count === 3) showCompare();
       });
     } else {
-      b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); shake(b);
+      b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); shake(b); sfx('oops');
       b.insertAdjacentHTML('beforeend', '<span class="tag">Not now</span>');
       out.innerHTML = fb('ok', 'Not yet', t(c.fb));
     }
@@ -1357,7 +1519,7 @@ function mountSpot(i, box) {
       if (x.fact) {
         b.classList.add('found'); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-disabled', 'true'); found++;
         document.getElementById('factCount').textContent = found + ' of ' + need;
-        out.innerHTML = fb('good', 'Fact found', 'This is a fact. It needs checking.');
+        out.innerHTML = fb('good', 'Fact found', 'This is a fact. It needs checking.'); sfx('step', found - 1);
         if (found === need) {
           box.querySelectorAll('.fact').forEach(function (f) { f.setAttribute('aria-disabled', 'true'); });
           out.innerHTML = fb('good', 'All facts found', t(s.checkMsg));
@@ -1365,7 +1527,7 @@ function mountSpot(i, box) {
           document.getElementById('checkBtn').focus({ preventScroll: true });
         }
       } else {
-        shake(b);
+        shake(b); sfx('oops');
         out.innerHTML = fb('ok', 'Not a fact', t(s.notFact));
       }
     });
@@ -1378,6 +1540,7 @@ function mountSpot(i, box) {
       var x = segs[+f.dataset.k];
       chain = chain.then(function () { return later(650); }).then(function () {
         f.classList.remove('found');
+        sfx(x.fix ? 'oops' : 'pick');
         if (x.fix) { f.classList.add('wrong'); return later(900).then(function () { f.classList.remove('wrong'); f.classList.add('fixed'); f.textContent = x.fix; }); }
         f.classList.add('ok');
       });
@@ -1416,11 +1579,15 @@ function dealer(box, cfg) {
     if (busy || cur >= cfg.items.length || b.getAttribute('aria-disabled') === 'true') return;
     var it = cfg.items[cur], r = it.judge(b.dataset.b);
     out.innerHTML = fb(r.kind, r.title, r.text);
-    if (r.kind === 'bad') { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(card); return; }
+    if (r.kind === 'bad') {
+      b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(card);
+      if (scene) scene.miss(b.dataset.b); else sfx('oops');
+      return;
+    }
     busy = true; placed[b.dataset.b].push(tp(it.t));
     (dropped ? Promise.resolve() : fly(card, b)).then(function () {
       var c = b.querySelector('.bcount'); c.textContent = placed[b.dataset.b].length; bump(c);
-      if (scene) scene.step();
+      if (scene) scene.step(b.dataset.b); else sfx('step', cur);
       busy = false; cur++;
       if (cur < cfg.items.length) show();
       else {
@@ -1546,7 +1713,7 @@ function renderBadge() {
     '<button type="button" class="btn secondary" id="otherWorld">Try another world</button></div></div>';
   document.getElementById('otherWorld').addEventListener('click', function () { returnTo = null; go({ name: 'home' }); });
   announce('You finished Level 1 and earned the Delegation badge.');
-  setTimeout(confetti, 900);
+  setTimeout(confetti, 900); setTimeout(function () { sfx('fanfare'); }, 900);
 }
 
 /* ---------- clicks ---------- */

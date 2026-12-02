@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Fluency Journey (Prototype)</title>
+<title>You &amp; AI (Prototype)</title>
 <!--
-  AI Fluency Journey - PROTOTYPE v0.2 (2026-12-02)
+  You & AI (working title was "AI Fluency Journey") - PROTOTYPE v0.5 (2026-12-02)
   A game for ages 9 to 99. Plain English (CEFR A2-B1).
   One engine, three worlds, Level 1 (Delegation) with six puzzle parts.
   Layout of this file:
@@ -106,6 +106,11 @@ main{flex:1;padding:20px 0 40px}
 /* home */
 .hero{margin:8px 0 18px}
 .lead{font-size:1.08rem}
+.hero .title{font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.05;margin:.1em 0 .15em;letter-spacing:-.01em}
+.hero .title .amp{color:var(--accent);font-style:italic;padding:0 .04em}
+.hero .tagline{font:700 1.2rem/1.35 var(--head);margin:0 0 .6em}
+.hero .small{font-size:.88rem}
+.brand .amp{color:var(--accent)}
 .banner{font-size:.92rem;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;color:var(--muted)}
 .worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
 .world{display:flex;flex-direction:column;text-align:left;width:100%;height:100%;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-family:var(--body);cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
@@ -373,7 +378,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <body data-theme="home">
 <a class="skip" href="#app">Skip to content</a>
 <header class="topbar"><div class="wrap">
-  <button class="brand" id="brandBtn" type="button">AI Fluency<span class="bj"> Journey</span></button>
+  <button class="brand" id="brandBtn" type="button" aria-label="You and AI: home">You <span class="amp">&amp;</span> AI</button>
   <span class="proto">Prototype</span>
   <span class="spacer"></span>
   <button class="btn secondary small" id="worldBtn" type="button" hidden>Change world</button>
@@ -1284,9 +1289,10 @@ function renderHome() {
   }).join('');
   app.innerHTML = '<div class="wrap">' +
     '<section class="hero"><p class="eyebrow">Free · About 15 minutes · No sign-up</p>' +
-    '<h1>' + (returnTo ? 'Choose a world' : 'Learn to work well with AI') + '</h1>' +
-    (returnTo ? '<p class="lead">Pick any world. You will go right back to where you were. Your progress stays with you.</p>'
-      : '<p class="lead">Play a short game based on the <i>AI Fluency</i> course. Choose a world. The lessons are the same in every world. You can change worlds at any time.</p>') + '</section>' +
+    (returnTo ? '<h1>Choose your path</h1><p class="lead">Pick any world. You will go right back to where you were. Your progress stays with you.</p>'
+      : '<h1 class="title">You <span class="amp">&amp;</span> AI</h1><p class="tagline">A game about working well with AI</p>' +
+        '<p class="lead">Choose your path. There are three worlds, and the lessons are the same in every one. You can change worlds at any time.</p>' +
+        '<p class="muted small">Based on the <i>AI Fluency</i> course by Rick Dakan, Joseph Feller, and Anthropic.</p>') + '</section>' +
     (returnTo ? '' : '<p class="banner">Prototype: this version has Level 1 (Delegation) only. Look and words may change. Use <b>Settings</b> for bigger text, less motion, sound effects, or read-aloud buttons.</p>') +
     '<div class="worlds" role="list">' + cards + '</div></div>';
 }

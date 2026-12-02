@@ -277,6 +277,30 @@ main{flex:1;padding:20px 0 40px}
 footer{border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted);padding:14px 0 18px}
 footer p{margin:0 0 .4em}
 
+/* scenes that build up while you sort */
+@media (hover:none) and (pointer:coarse){.kbtip{display:none}}
+.pscene{position:relative;border-radius:var(--r);overflow:hidden;border:2px solid var(--line);margin:6px 0 4px;line-height:0}
+.pscene svg{width:100%;height:auto;display:block}
+.pcap{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:4px 0 12px;font-size:.95rem;min-height:1.5em}
+.pcap .plabel{font-weight:700}
+.pscene .pi{opacity:0;transition:opacity .4s}
+.pscene .pi.on{opacity:1;transform-box:fill-box;transform-origin:50% 60%;animation:pop .6s ease-out}
+.pscene .pi.fillup.on{transform-origin:50% 100%;animation:fillup .7s ease-out}
+.pscene .fin{opacity:0;transition:opacity 1.2s}
+.pscene.complete .fin{opacity:1}
+.pscene .mover{transition:transform 2.4s ease-in-out}
+.pscene.complete .mover{transform:translate(302px,-92px)}
+.pscene .flick{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 1.1s ease-in-out infinite}
+
+/* drag and drop */
+.gcard,.dcard,.mbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dcard{cursor:grab}
+.dragsrc{opacity:.35}
+.dragghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.28);opacity:.96;transition:none}
+.dropover{outline:3px dashed var(--accent);outline-offset:3px;background:color-mix(in srgb,var(--accent) 14%,var(--bg))!important}
+.hint{font-size:.9rem;color:var(--muted);margin:.2em 0 .8em}
+.say.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
 /* helper characters */
 .flame{transform-origin:24px 33px;animation:flicker 1.8s ease-in-out infinite}
 .glow{animation:glow 2.4s ease-in-out infinite}
@@ -292,6 +316,7 @@ footer p{margin:0 0 .4em}
 @keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
 @keyframes glow{0%,100%{opacity:1}50%{opacity:.78}}
 @keyframes ring{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.07);opacity:.9}}
+@keyframes fillup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spinin{from{transform:rotate(-12deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes assemble{from{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}to{transform:none;opacity:1}}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
@@ -354,28 +379,34 @@ var THEMES = {
         ['h', "And I'm Ember, a talking lantern. I'm your AI helper. I'm fast with words and ideas."],
         ['g', "Ember is clever, but not always right. Your first lesson is about teamwork. It's called Delegation."]] },
       s2: { place: 'The Notice Board', say: [
-        ['g', 'The village of Millbrook is having a harvest fair. They need a notice to invite travelers.'],
-        ['h', 'I can write it! Right now!'],
+        ['g', 'Every autumn, the village of Millbrook holds Lantern Night. People hang lanterns in the market square to guide travelers in from the dark road.'],
+        ['g', 'This year, they need a notice to invite travelers.'],
+        ['h', 'A night all about lanterns? I love it! I can write the notice right now!'],
         ['g', 'Wait, Ember. First, we need to know our goal.']] },
       s3: { place: 'The Old Bridge', say: [
         ['h', 'Here is my notice. I think it looks great!'],
         ['g', 'It does. But Ember learned everything before the big storm last month. Some facts may be old.']] },
       s4: { place: 'The Market Square', say: [
-        ['g', 'The fair is coming soon. There is a lot to do!'],
-        ['g', 'For each job, choose who should do it: you, Ember, or both of you together.']] },
+        ['g', "Lantern Night is tomorrow! There's a lot to do."],
+        ['g', 'Each job you sort lights a lantern in the square. Choose who should do each job: you, Ember, or both of you together.']] },
       s5: { place: 'The Watchtower', say: [
-        ['g', 'From up here, we can see very far. People everywhere work with AI in different ways.'],
-        ['g', "There are three main ways. Let's sort them."]] },
+        ['g', 'From the watchtower, we send news by beacon fire, from hill to hill.'],
+        ['g', 'People everywhere work with AI in three main ways. Each card you sort lights the next beacon.']] },
       s6: { place: 'The Waystone', say: [
-        ['g', 'Every traveler leaves a mark at the Waystone.'],
-        ['g', 'Your mark is a plan for a real task from your own life.']] }
+        ['g', 'Every traveler carves a mark on the Waystone.'],
+        ['g', 'Your mark is a plan for a real task from your own life. Each step you place carves a glowing rune.']] }
     },
-    good: "Travelers, you're invited! Come to the Millbrook Harvest Fair for food, music, and a warm place to rest. Follow the river road to the village gate.",
+    scenes: {
+      s4: { label: 'Lanterns lit', done: 'The square is glowing! Travelers can find their way in.' },
+      s5: { label: 'Beacons lit', done: 'All the beacons are lit. The news travels across the land!' },
+      s6: { label: 'Runes carved', done: 'Your mark glows on the Waystone.' }
+    },
+    good: "Travelers, you're invited to Lantern Night in Millbrook! Follow the lights on the river road to the market square. Warm food and music wait for you.",
     spot: [
-      { t: 'Come to the Millbrook Harvest Fair!' },
+      { t: 'Come to Lantern Night in Millbrook!' },
       { t: 'It starts on Saturday', fact: true },
-      { t: 'at noon.', fact: true },
-      { t: 'Enjoy music, food, and new friends.' },
+      { t: 'at sunset.', fact: true },
+      { t: 'Warm food and music wait for you.' },
       { t: 'The old bridge opens again on the 5th.', fact: true, fix: 'The old bridge opens again on the 12th.' },
       { t: 'Everyone is welcome!' }
     ]
@@ -402,14 +433,25 @@ var THEMES = {
         ['h', "Here's my flyer. I think it looks great!"],
         ['g', 'It does. But the app learned from old information, before the bus routes changed this fall. Some facts may be out of date.']] },
       s4: { place: 'Pike Place Market', say: [
-        ['g', "Now we're in Seattle! The workshop is soon, and there's a lot to do."],
-        ['g', 'For each job, choose who should do it: you, the app, or both of you together.']] },
+        ['g', "Now we're at Pike Place Market in Seattle! The workshop is soon, and there's a lot to do."],
+        ['g', 'Each job you sort adds a flower to a bouquet for the workshop table. Choose who should do each job: you, the app, or both of you together.']] },
       s5: { place: 'On the Ferry', say: [
-        ['g', 'Look around the ferry. People are using AI in different ways.'],
-        ['g', "There are three main ways. Let's sort them."]] },
+        ['g', "We're crossing Puget Sound on the ferry. Keep your eyes on the water!"],
+        ['g', 'People work with AI in three main ways. Sort each card, and watch the water for sea life.']] },
       s6: { place: 'Kerry Park', say: [
-        ['g', 'Look! You can see the Space Needle and Mount Rainier from here.'],
-        ['g', "Now it's your turn. Make a plan for a real task from your own life."]] }
+        ['g', 'The sun is going down over the city. You can see the Space Needle and Mount Rainier from here.'],
+        ['g', "Now it's your turn. Make a plan for a real task from your own life. Each step you place lights up the city."]] }
+    },
+    scenes: {
+      s4: { label: 'Flowers', done: 'Your bouquet is ready for the workshop table!' },
+      s5: { label: 'Sea life spotted', done: 'You spotted six kinds of sea life!', facts: [
+        'An orca! Orcas live in family groups called pods.',
+        'A harbor seal! Seals rest on rocks and beaches between swims.',
+        'A giant Pacific octopus! It has three hearts and blue blood.',
+        'A bald eagle! Bald eagles build some of the biggest nests of any bird.',
+        'A humpback whale! Humpback whales sing long songs.',
+        'Salmon! Salmon swim from the sea back to the river where they hatched.'] },
+      s6: { label: 'City lights on', done: 'The city lights up. Your plan is ready!' }
     },
     good: 'Free resume workshop! Get one-on-one help to make your resume stronger. Come to the community center on Saturday morning. No sign-up needed.',
     spot: [
@@ -439,18 +481,23 @@ var THEMES = {
         ['g', 'New crew members arrive tomorrow. They need a welcome message.'],
         ['h', 'I can write it right now!'],
         ['g', 'Wait, Halo. First, we need to know our goal.']] },
-      s3: { place: 'Navigation', say: [
+      s3: { place: 'Communications', say: [
         ['h', "Here's my message. I think it looks great!"],
         ['g', 'It does. But Halo learned from old records, before the outpost changed its docking times. Some facts may be old.']] },
       s4: { place: 'Supply Deck', say: [
-        ['g', "The new crew arrives soon. There's a lot to do!"],
-        ['g', 'For each job, choose who should do it: you, Halo, or both of you together.']] },
-      s5: { place: 'Observation Deck', say: [
-        ['g', 'From here, we can watch other crews. They work with AI in different ways.'],
-        ['g', "There are three main ways. Let's sort them."]] },
-      s6: { place: 'Star Map Room', say: [
+        ['g', "Before the new crew arrives, the Meridian needs clean fuel. There's a lot to do!"],
+        ['g', 'Each job you sort loads one clean fuel cell. Choose who should do each job: you, Halo, or both of you together.']] },
+      s5: { place: 'Navigation', say: [
+        ['g', 'Time to plot our course to Outpost Nine.'],
+        ['g', 'Crews everywhere work with AI in three main ways. Each card you sort plots the next star on our route.']] },
+      s6: { place: 'Command Deck', say: [
         ['g', 'Every trip starts with a plan.'],
-        ['g', 'Make a plan for a real task from your own life.']] }
+        ['g', 'Make a plan for a real task from your own life. Each step lights a star in your own constellation.']] }
+    },
+    scenes: {
+      s4: { label: 'Clean fuel cells', done: 'Clean fuel loaded. Engines ready!' },
+      s5: { label: 'Stars plotted', done: 'Course plotted. Next stop: Outpost Nine!' },
+      s6: { label: 'Stars lit', done: 'Your constellation is shining.' }
     },
     good: "Welcome aboard the Meridian! We're glad you're here. Your first meeting is in the Launch Bay. Bring your questions. The crew is ready to help.",
     spot: [
@@ -526,7 +573,8 @@ var ICONS = {
   aug: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   agent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="12.5" r="1.6" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.6" fill="currentColor"/><path d="M12 7V3.5M9 21h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.4" fill="currentColor"/></svg>',
   bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="7" width="18" height="15" rx="3" fill="currentColor"/><rect x="9" y="11" width="6" height="3" rx="1" fill="var(--bg)"/></svg>',
-  speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+  speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 };
 
 /* Map scenery (viewBox 360 x 600). The path and stops are drawn by the engine. */
@@ -574,6 +622,138 @@ function mapScenery(k) {
     o += '<g transform="translate(26,586) rotate(-30)"><path d="M0 0L30 -4L42 0L30 4Z" fill="#e3e8ff"/><path d="M10 -2L18 -10L22 -2ZM10 2L18 10L22 2Z" fill="#a9b3e6"/></g>';
   }
   return o;
+}
+
+/* ---------- Scenes that build up, one piece per sorted card ----------
+   Each scene has numbered pieces (class "pi") that appear one at a time,
+   and finale parts (class "fin") that appear when the puzzle is done. */
+function starP(x, y, r) { return 'M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z'; }
+function dots(seed, n, h) { var r = rnd(seed), o = '<g fill="#fff">'; for (var i = 0; i < n; i++) o += '<circle cx="' + (r() * 360).toFixed(1) + '" cy="' + (r() * h).toFixed(1) + '" r="' + (r() * 1.1 + .3).toFixed(2) + '" opacity="' + (r() * .6 + .3).toFixed(2) + '"/>'; return o + '</g>'; }
+function pi(i, inner, cls) { return '<g class="pi' + (cls ? ' ' + cls : '') + '" data-i="' + i + '">' + inner + '</g>'; }
+function at(x, y, inner, extra) { return '<g transform="translate(' + x + ',' + y + ')' + (extra || '') + '">' + inner + '</g>'; }
+function flower(x, y, c) {
+  var o = '';
+  for (var a = 0; a < 5; a++) { var an = a * 1.2566 - 1.5708; o += '<circle cx="' + (x + 8 * Math.cos(an)).toFixed(1) + '" cy="' + (y + 8 * Math.sin(an)).toFixed(1) + '" r="6.5" fill="' + c + '"/>'; }
+  return o + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + (c === '#f2c14e' ? '#b5762a' : '#f2c14e') + '"/>';
+}
+var SEA = [
+  [70, 74, '', '<path d="M-26 4Q-10 -12 18 -4Q28 0 30 6Q12 12 -20 10Z" fill="#111"/><path d="M-2 -7L4 -24L10 -5Z" fill="#111"/><ellipse cx="18" cy="0" rx="5" ry="2.5" fill="#fff"/><path d="M-16 9Q2 13 22 8Q6 15 -16 9Z" fill="#fff"/><path d="M-26 4L-34 -2L-32 8Z" fill="#111"/>'],
+  [316, 66, '', '<ellipse cx="0" cy="0" rx="10" ry="8.5" fill="#8a8f95"/><circle cx="-3.5" cy="-2" r="1.7" fill="#111"/><circle cx="3.5" cy="-2" r="1.7" fill="#111"/><ellipse cx="0" cy="2.5" rx="2" ry="1.4" fill="#333"/><path d="M-14 8Q0 4 14 8" stroke="#cfe6f0" stroke-width="2" fill="none"/>'],
+  [190, 128, '', '<g stroke="#d9573b" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-9 0q-8 8 -16 4"/><path d="M-5 2q-4 12 -10 14"/><path d="M0 3q0 12 4 16"/><path d="M5 2q6 10 12 10"/><path d="M9 0q10 4 16 -2"/></g><ellipse cx="0" cy="-10" rx="12" ry="13" fill="#d9573b"/><circle cx="-4" cy="-7" r="2.6" fill="#fff"/><circle cx="4" cy="-7" r="2.6" fill="#fff"/><circle cx="-4" cy="-7" r="1.2" fill="#111"/><circle cx="4" cy="-7" r="1.2" fill="#111"/>'],
+  [112, 20, '', '<path d="M-26 2Q-13 -9 0 0Q13 -9 26 2Q13 -2 0 5Q-13 -2 -26 2Z" fill="#4a3424"/><circle cx="0" cy="-1" r="4" fill="#fff"/><path d="M2 0l4 1.5-4 1.5z" fill="#f2c14e"/><path d="M-3 5L0 9L3 5Z" fill="#fff"/>'],
+  [250, 72, '', '<ellipse cx="0" cy="18" rx="16" ry="3" fill="none" stroke="#cfe6f0" stroke-width="1.5"/><path d="M-3 18V4H3V18Z" fill="#2b3a44"/><path d="M0 4Q-6 -4 -24 -6Q-12 2 -2 8ZM0 4Q6 -4 24 -6Q12 2 2 8Z" fill="#2b3a44"/>'],
+  [40, 108, ' rotate(-25)', '<path d="M-14 0Q0 -9 14 0Q0 9 -14 0Z" fill="#c9d3da"/><path d="M-6 1Q3 -4 12 1Q3 5 -6 1Z" fill="#d9573b" opacity=".75"/><path d="M14 0L21 -6V6Z" fill="#9aa8b2"/><circle cx="-8" cy="-1" r="1.3" fill="#111"/>']
+];
+function sceneArt(k, sid, n) {
+  var o = '', i, x, y, key = k + '-' + sid;
+  if (key === 'road-s4') { /* Lantern Night: each job lights a lantern over the market square */
+    o += '<defs><linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26244a"/><stop offset="1" stop-color="#a8604a"/></linearGradient><radialGradient id="sg1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#sc1)"/><g class="fin">' + dots(11, 14, 50) + '</g>';
+    o += '<path d="M0 160V122L18 108L36 122V112H58V98L76 84L94 98V124H112V104L132 90L152 104V128H176V110H198V94L220 78L242 94V120H264V104L286 90L308 104V122H330V110L346 98L360 110V160Z" fill="#1d1828"/>';
+    o += '<g class="fin" fill="#ffc45a"><rect x="66" y="104" width="6" height="7"/><rect x="128" y="108" width="6" height="7"/><rect x="214" y="98" width="6" height="7"/><rect x="282" y="108" width="6" height="7"/><rect x="342" y="114" width="5" height="6"/></g>';
+    o += '<rect x="15" y="30" width="6" height="130" fill="#3b2c1a"/><rect x="339" y="30" width="6" height="130" fill="#3b2c1a"/><path d="M20 36Q180 96 340 36" stroke="#3b2c1a" stroke-width="1.5" fill="none"/>';
+    for (i = 0; i < n; i++) {
+      var tt = (i + 1) / (n + 1), qa = (1 - tt) * (1 - tt), qb = 2 * (1 - tt) * tt, qc = tt * tt;
+      x = Math.round(qa * 20 + qb * 180 + qc * 340); y = Math.round(qa * 36 + qb * 96 + qc * 36);
+      o += '<path d="M' + x + ' ' + y + 'v7" stroke="#3b2c1a" stroke-width="1.2"/><rect x="' + (x - 6) + '" y="' + (y + 7) + '" width="12" height="16" rx="4" fill="#4b3f35" stroke="#2a2119"/>';
+      o += pi(i, '<circle cx="' + x + '" cy="' + (y + 15) + '" r="24" fill="url(#sg1)"/><rect x="' + (x - 6) + '" y="' + (y + 7) + '" width="12" height="16" rx="4" fill="#ffc45a" stroke="#b5762a"/><path d="M' + (x - 6) + ' ' + (y + 12) + 'h12M' + (x - 6) + ' ' + (y + 18) + 'h12" stroke="#e09a3a"/>');
+    }
+  } else if (key === 'road-s5') { /* Beacon fires: each card lights the next hilltop beacon */
+    o += '<defs><linearGradient id="sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2340"/><stop offset="1" stop-color="#c27a52"/></linearGradient><radialGradient id="sg2"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#sc2)"/><g class="fin">' + dots(12, 16, 60) + '<circle cx="300" cy="24" r="10" fill="#f4ecd0"/></g>';
+    o += '<path d="M0 100Q60 70 120 90T240 72T360 66V160H0Z" fill="#4a4a5e"/><path d="M0 125Q80 98 170 112T360 98V160H0Z" fill="#3a3a4a"/><path d="M0 146Q90 126 200 140T360 132V160H0Z" fill="#2a2a36"/>';
+    var BK = [[40, 140, 1], [104, 118, .9], [164, 110, .8], [222, 92, .7], [272, 80, .6], [322, 70, .5]];
+    for (i = 0; i < n; i++) {
+      var bk = BK[i], sc = ' scale(' + bk[2] + ')';
+      o += at(bk[0], bk[1], '<path d="M-10 0L0 -6L10 0Z" fill="#2a1f17"/><path d="M-8 0L8 -5M-8 -5L8 0" stroke="#6b4a2a" stroke-width="2"/>', sc);
+      o += at(bk[0], bk[1], pi(i, '<circle cx="0" cy="-14" r="24" fill="url(#sg2)"/><path class="flick" d="M-7 -3Q-8 -16 0 -28Q8 -16 7 -3Z" fill="#ff9a3c"/><path d="M-3 -3Q-4 -11 0 -18Q4 -11 3 -3Z" fill="#ffe08a"/>'), sc);
+    }
+  } else if (key === 'road-s6') { /* The Waystone: each plan step carves a glowing rune */
+    o += '<defs><linearGradient id="sc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20304a"/><stop offset="1" stop-color="#5d6f80"/></linearGradient><radialGradient id="sg3"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#sc3)"/>' + dots(14, 18, 70) + '<ellipse class="fin" cx="180" cy="84" rx="80" ry="84" fill="url(#sg3)"/>';
+    o += '<path d="M0 140Q180 126 360 140V160H0Z" fill="#3e4a3a"/><path d="M138 148V52Q140 18 180 16Q220 18 222 52V148Z" fill="#8f8a80" stroke="#6b665d" stroke-width="2"/>';
+    var R = ['M0 -9L6 0L0 9L-6 0ZM0 -9V9', 'M0 9V-9M0 -2L6 -8M0 4L-6 -2', 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M0 -10V-6M0 6V10', 'M-6 -9L6 -3L-6 3L6 9', 'M-6 -8L6 8M0 -9V9', 'M0 -9L6 -3L0 3L-6 -3ZM0 3V9'];
+    for (i = 0; i < n; i++) {
+      y = Math.round(40 + (n > 1 ? i * (92 / (n - 1)) : 46));
+      o += '<circle cx="180" cy="' + y + '" r="11" fill="#7f7a70"/>';
+      o += at(180, y, pi(i, '<path d="' + R[i % R.length] + '" stroke="#ffd27a" stroke-width="7" opacity=".35" fill="none" stroke-linecap="round"/><path d="' + R[i % R.length] + '" stroke="#fff3c4" stroke-width="2.6" fill="none" stroke-linecap="round"/>'));
+    }
+  } else if (key === 'hood-s4') { /* Pike Place: each job adds a flower to a bouquet */
+    o += '<rect width="360" height="160" fill="#f6efe4"/>';
+    for (i = 0; i < 12; i++) o += '<rect x="' + (i * 30) + '" y="0" width="30" height="20" fill="' + (i % 2 ? '#f3e6d0' : '#c8553d') + '"/>';
+    o += '<path d="M0 20H360" stroke="#a3402c" stroke-width="2"/><rect y="140" width="360" height="20" fill="#9c7350"/>';
+    o += '<g><rect x="30" y="112" width="34" height="28" rx="3" fill="#7d8a99"/>' + flower(38, 104, '#e88fb0') + flower(56, 100, '#f2c14e') + '<rect x="296" y="112" width="34" height="28" rx="3" fill="#7d8a99"/>' + flower(304, 102, '#8e6cc2') + flower(322, 106, '#d94f4f') + '</g>';
+    var F = [[150, 66, '#d94f4f'], [180, 56, '#f2c14e'], [210, 66, '#8e6cc2'], [163, 38, '#e88fb0'], [197, 36, '#f08a3c'], [226, 46, '#f4f1ea']];
+    for (i = 0; i < n; i++) {
+      var f = F[i];
+      o += pi(i, '<path d="M' + f[0] + ' ' + f[1] + 'Q' + Math.round((f[0] + 180) / 2) + ' ' + Math.round((f[1] + 110) / 2 + 6) + ' 180 112" stroke="#4f8a4a" stroke-width="3" fill="none"/><ellipse cx="' + Math.round((f[0] + 180) / 2 + 5) + '" cy="' + Math.round((f[1] + 112) / 2 + 6) + '" rx="6" ry="3" fill="#5e9a52" transform="rotate(-30 ' + Math.round((f[0] + 180) / 2 + 5) + ' ' + Math.round((f[1] + 112) / 2 + 6) + ')"/>' + flower(f[0], f[1], f[2]));
+    }
+    o += '<path d="M132 84L228 84L194 150H166Z" fill="#d9b98c" stroke="#b8956a" stroke-width="2"/><path d="M132 84L180 100L228 84" fill="none" stroke="#b8956a" stroke-width="1.5"/>';
+    o += '<g class="fin"><path d="M180 118l-16-9v18zM180 118l16-9v18z" fill="#c8553d"/><circle cx="180" cy="118" r="4" fill="#a3402c"/><g fill="#f2c14e"><path d="' + starP(118, 46, 6) + '"/><path d="' + starP(250, 34, 7) + '"/><path d="' + starP(262, 96, 5) + '"/></g></g>';
+  } else if (key === 'hood-s5') { /* The ferry: each card reveals Puget Sound sea life */
+    o += '<defs><linearGradient id="sc5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9cbd"/><stop offset="1" stop-color="#1d4a66"/></linearGradient></defs>';
+    o += '<rect width="360" height="46" fill="#d7eaf2"/><path d="M0 46L30 32L55 40L90 26L120 38L150 30L190 46Z" fill="#b8c8d0"/><rect y="44" width="360" height="116" fill="url(#sc5)"/>';
+    o += '<path d="M20 64h30M92 98h40M224 122h50M300 92h30M150 148h40" stroke="#9cc8de" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+    o += at(226, 30, '<path d="M0 10H70L62 18H8Z" fill="#fff"/><rect x="10" y="3" width="48" height="7" fill="#f2f2f2"/><rect x="30" y="-3" width="8" height="6" fill="#1d6b58"/><path d="M8 15H62" stroke="#1d6b58" stroke-width="1.5"/>');
+    o += '<g class="fin" fill="#fff" opacity=".85"><path d="' + starP(140, 70, 4) + '"/><path d="' + starP(290, 112, 5) + '"/><path d="' + starP(60, 140, 4) + '"/></g>';
+    for (i = 0; i < n; i++) o += at(SEA[i][0], SEA[i][1], pi(i, SEA[i][3]), SEA[i][2]);
+  } else if (key === 'hood-s6') { /* Kerry Park at dusk: each plan step lights up a building */
+    o += '<defs><linearGradient id="sc6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28345e"/><stop offset="1" stop-color="#e59a74"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#sc6)"/><g class="fin">' + dots(13, 12, 50) + '</g>';
+    o += '<path d="M240 106L292 60L306 55L320 61L360 94V106Z" fill="#7a86a8"/><path d="M282 68L292 60L306 55L320 61L330 70L316 66L306 72L296 66Z" fill="#fff"/><path class="fin" d="M282 68L292 60L306 55L320 61L330 70L316 66L306 72L296 66Z" fill="#f6b8c0"/>';
+    var H = [62, 84, 54, 96, 72, 66], step = 208 / n, w = Math.round(step - 8);
+    for (i = 0; i < n; i++) {
+      var bx = Math.round(14 + i * step), h = H[i % H.length], win = '';
+      o += '<rect x="' + bx + '" y="' + (140 - h) + '" width="' + w + '" height="' + h + '" fill="#1e2540"/>';
+      for (var r2 = 0; r2 < Math.floor((h - 14) / 12); r2++) for (var c2 = 0; c2 < Math.floor((w - 6) / 9); c2++) win += '<rect x="' + (bx + 5 + c2 * 9) + '" y="' + (140 - h + 7 + r2 * 12) + '" width="4" height="5" fill="#ffd88a"/>';
+      o += pi(i, win);
+    }
+    o += '<g fill="#141a30"><path d="M233 140L235 70H237L239 140Z"/><ellipse cx="236" cy="68" rx="12" ry="3"/><path d="M229 66H243L240 60H232Z"/><rect x="235.4" y="44" width="1.2" height="16"/></g><circle class="fin" cx="236" cy="44" r="3" fill="#ff6b6b"/>';
+    o += '<path d="M0 140Q180 128 360 140V160H0Z" fill="#2f4a3a"/>';
+  } else if (key === 'star-s4') { /* Supply Deck: each job loads a clean fuel cell */
+    o += '<defs><linearGradient id="sf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#86e6ae"/><stop offset="1" stop-color="#6fe3d6"/></linearGradient><radialGradient id="sfg"><stop offset="0" stop-color="#6fe3d6" stop-opacity=".7"/><stop offset="1" stop-color="#6fe3d6" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(21, 40, 160);
+    o += '<g class="fin"><circle cx="26" cy="85" r="24" fill="url(#sfg)"/><path class="flick" d="M34 79L2 85L34 91Z" fill="#6fe3d6"/></g>';
+    o += '<path d="M40 85L150 70L180 85L150 100Z" fill="#dfe6ff"/><path d="M80 77L110 50L125 74ZM80 93L110 120L125 96Z" fill="#a9b3e6"/><circle cx="150" cy="85" r="5" fill="#6fe3d6"/><rect x="34" y="78" width="8" height="14" rx="2" fill="#7d86b8"/>';
+    o += '<path d="M214 85H186" stroke="#6fe3d6" stroke-width="3" stroke-dasharray="4 3"/><rect x="214" y="44" width="130" height="82" rx="10" fill="#151c38" stroke="#6fe3d6" stroke-width="2"/>';
+    for (i = 0; i < n; i++) { x = 222 + i * 20; o += '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="#1f2950"/>' + pi(i, '<rect x="' + x + '" y="52" width="16" height="66" rx="3" fill="url(#sf)"/>', 'fillup'); }
+    o += '<text x="279" y="142" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#86e6ae" font-family="system-ui,sans-serif">CLEAN FUEL</text>';
+  } else if (key === 'star-s5') { /* Navigation: each card plots the next star on the route */
+    o += '<defs><radialGradient id="sng"><stop offset="0" stop-color="#6fe3d6" stop-opacity=".6"/><stop offset="1" stop-color="#6fe3d6" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(22, 50, 160);
+    o += '<circle class="fin" cx="338" cy="26" r="20" fill="url(#sng)"/><circle cx="338" cy="26" r="10" fill="none" stroke="#c9cfee" stroke-width="3"/><circle cx="338" cy="26" r="3.5" fill="#c9cfee"/>';
+    var W = [[24, 128], [78, 104], [126, 118], [176, 80], [226, 96], [276, 56], [324, 34]];
+    for (i = 0; i < n; i++) {
+      var p0 = W[i], p1 = W[i + 1];
+      o += pi(i, '<path d="M' + p0[0] + ' ' + p0[1] + 'L' + p1[0] + ' ' + p1[1] + '" stroke="#6fe3d6" stroke-width="2" stroke-dasharray="5 4" fill="none"/><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="12" fill="url(#sng)"/><path d="' + starP(p1[0], p1[1], 7) + '" fill="#fff"/>');
+    }
+    o += '<g class="mover"><g transform="translate(24,128) rotate(-17)"><path d="M-10 0L8 -4L14 0L8 4Z" fill="#e3e8ff"/><circle cx="-11" cy="0" r="2.5" fill="#6fe3d6"/></g></g>';
+  } else { /* star-s6 Command Deck: each plan step lights a star in your constellation */
+    o += '<defs><radialGradient id="scg"><stop offset="0" stop-color="#9b8cff" stop-opacity=".6"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(23, 60, 160);
+    var C = [[50, 112], [105, 62], [165, 100], [225, 50], [285, 96], [330, 46]];
+    for (i = 0; i < n; i++) {
+      var cc = C[i], line = i > 0 ? '<path d="M' + C[i - 1][0] + ' ' + C[i - 1][1] + 'L' + cc[0] + ' ' + cc[1] + '" stroke="#9b8cff" stroke-width="1.6" fill="none"/>' : '';
+      o += pi(i, line + '<circle cx="' + cc[0] + '" cy="' + cc[1] + '" r="14" fill="url(#scg)"/><path d="' + starP(cc[0], cc[1], 8) + '" fill="#fff"/>');
+    }
+    o += '<text class="fin" x="180" y="148" text-anchor="middle" fill="#6fe3d6" font-size="11" font-weight="700" letter-spacing="3" font-family="system-ui,sans-serif">YOUR PLAN</text>';
+  }
+  return '<svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + o + '</svg>';
+}
+function makeScene(container, k, sid, n) {
+  var meta = THEMES[k].scenes[sid], count = 0;
+  container.insertAdjacentHTML('beforeend', '<div class="pscene">' + sceneArt(k, sid, n) + '</div><p class="pcap"><span class="plabel"></span><span class="pfact" aria-live="polite"></span></p>');
+  var wraps = container.querySelectorAll('.pscene'), wrap = wraps[wraps.length - 1];
+  var labs = container.querySelectorAll('.pcap'), cap = labs[labs.length - 1], lab = cap.querySelector('.plabel'), fact = cap.querySelector('.pfact');
+  function label() { lab.textContent = meta.label + ': ' + count + ' of ' + n; }
+  label();
+  return {
+    step: function () {
+      var p = wrap.querySelector('.pi[data-i="' + count + '"]'); if (p) p.classList.add('on');
+      count++; label(); fact.textContent = meta.facts ? (meta.facts[count - 1] || '') : '';
+    },
+    complete: function () { wrap.classList.add('complete'); fact.textContent = meta.done; }
+  };
 }
 
 /* ============================================================
@@ -744,6 +924,69 @@ function sayBtn(text) { return canSpeak ? '<button type="button" class="say" dat
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
+/* Drag and drop that works with a mouse, a finger, or a pen.
+   Tapping still works too (the element stays a normal button).
+   On touch screens, press and hold for a moment, then drag, so normal scrolling still works. */
+var dragJustHappened = false;
+function enableDrag(el, getTargets, onDrop) {
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || el.getAttribute('aria-disabled') === 'true' || el.hidden) return;
+    var sx = e.clientX, sy = e.clientY, lx = sx, ly = sy, touch = e.pointerType !== 'mouse';
+    var dragging = false, ghost = null, over = null, timer = null, rect = el.getBoundingClientRect();
+    function block(ev) { ev.preventDefault(); }
+    function begin() {
+      dragging = true; el.classList.add('dragsrc');
+      ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
+      ghost.classList.remove('dragsrc', 'shake', 'matched-now'); ghost.classList.add('dragghost');
+      ghost.style.cssText += ';left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;margin:0;animation:none';
+      document.body.appendChild(ghost);
+      document.addEventListener('touchmove', block, { passive: false });
+      if (touch && navigator.vibrate) { try { navigator.vibrate(8); } catch (x) {} }
+      place(lx, ly);
+    }
+    function place(x, y) {
+      ghost.style.transform = 'translate(' + (x - sx) + 'px,' + (y - sy) + 'px) rotate(-2deg) scale(1.03)';
+      var hit = null;
+      [].forEach.call(getTargets(), function (c) {
+        if (c === el || c.getAttribute('aria-disabled') === 'true' || c.hidden) return;
+        var r = c.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = c;
+      });
+      if (hit !== over) { if (over) over.classList.remove('dropover'); over = hit; if (over) over.classList.add('dropover'); }
+    }
+    function move(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      lx = ev.clientX; ly = ev.clientY;
+      if (!dragging) {
+        if (Math.abs(lx - sx) + Math.abs(ly - sy) < 8) return;
+        if (touch) { clearTimeout(timer); end(); return; } /* a quick swipe is a scroll, not a drag */
+        begin();
+      }
+      place(lx, ly);
+    }
+    function up(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      clearTimeout(timer);
+      var target = dragging ? over : null, was = dragging;
+      end();
+      if (was) {
+        dragJustHappened = true; setTimeout(function () { dragJustHappened = false; }, 60);
+        if (target) onDrop(target);
+      }
+    }
+    function end() {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      document.removeEventListener('touchmove', block, { passive: false });
+      if (over) over.classList.remove('dropover');
+      if (ghost) ghost.remove();
+      el.classList.remove('dragsrc'); dragging = false; ghost = null; over = null;
+    }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    if (touch) timer = setTimeout(begin, 230);
+  });
+  el.addEventListener('click', function (ev) { if (dragJustHappened) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+}
+
 /* ---------- settings ---------- */
 function applySettings() {
   var h = document.documentElement;
@@ -753,9 +996,24 @@ function applySettings() {
   h.classList.toggle('calm', state.motion ? state.motion === 'off' : sysCalm);
   h.classList.toggle('nospeak', !state.speak || !canSpeak);
 }
-function speak(text) {
+/* Read aloud: tap once to listen, tap the same button again to stop. */
+var speakingBtn = null;
+function setSpeaking(b) {
+  if (speakingBtn && speakingBtn !== b) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = ICONS.speak; speakingBtn.setAttribute('aria-label', 'Listen'); }
+  speakingBtn = b;
+  if (b) { b.classList.add('on'); b.innerHTML = ICONS.stop; b.setAttribute('aria-label', 'Stop reading'); }
+}
+function stopSpeaking() { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } setSpeaking(null); }
+function speak(text, btn) {
   if (!canSpeak) return;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
+  if (btn && speakingBtn === btn) { stopSpeaking(); return; }
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .92;
+    u.onend = u.onerror = function () { if (speakingBtn === btn) setSpeaking(null); };
+    setSpeaking(btn || null);
+    speechSynthesis.speak(u);
+  } catch (e) { setSpeaking(null); }
 }
 var setBtn = document.getElementById('setBtn'), setPanel = document.getElementById('setPanel'), worldBtn = document.getElementById('worldBtn');
 function renderSettings() {
@@ -791,7 +1049,7 @@ setPanel.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !setPanel.hidden) { openSettings(false); setBtn.focus(); } });
 document.addEventListener('click', function (e) {
   if (!setPanel.hidden && !setPanel.contains(e.target) && e.target !== setBtn) openSettings(false);
-  var s = e.target.closest('.say'); if (s) speak(s.getAttribute('data-say'));
+  var s = e.target.closest('.say'); if (s) speak(s.getAttribute('data-say'), s);
 });
 worldBtn.addEventListener('click', function () { returnTo = view.name === 'home' ? null : view; go({ name: 'home' }); });
 document.getElementById('brandBtn').addEventListener('click', function () { returnTo = null; go({ name: state.theme ? 'map' : 'home' }); });
@@ -839,7 +1097,7 @@ function picture(k, opts) {
 }
 
 /* ---------- navigation ---------- */
-function go(v) { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } view = v; render(); }
+function go(v) { stopSpeaking(); view = v; render(); }
 function render() {
   var onHome = view.name === 'home' || !state.theme;
   document.body.setAttribute('data-theme', onHome ? 'home' : state.theme);
@@ -999,14 +1257,30 @@ function mountMatch(i, box) {
   box.innerHTML = '<p>' + t(s.learn) + ' ' + sayBtn(tp(s.learn) + ' You. You and AI together. Or AI.') + '</p>' +
     '<div class="three">' + s.three.map(function (x) { return '<div>' + ICONS[x[0]] + esc(x[1]) + '</div>'; }).join('') + '</div>' +
     '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
-    '<p class="muted">Tap a skill. Then tap what it means.</p>' +
+    '<p class="hint">Tap a skill, then tap what it means. Or drag a skill onto its meaning.</p>' +
     '<div class="match"><div class="mcol" role="group" aria-label="Skills"><h3>Skill</h3>' +
     s.pairs.map(function (p, k) { return '<button type="button" class="mbtn skill" data-side="a" data-k="' + k + '" aria-pressed="false">' + esc(p[0]) + '</button>'; }).join('') +
     '</div><div class="mcol" role="group" aria-label="Meanings"><h3>What it means</h3>' +
     order.map(function (k) { return '<button type="button" class="mbtn" data-side="b" data-k="' + k + '" aria-pressed="false">' + t(s.pairs[k][1]) + '</button>'; }).join('') +
     '</div></div><div class="pfb" aria-live="polite"></div><div class="after"></div>';
-  var out = box.querySelector('.pfb');
-  box.querySelectorAll('.mbtn').forEach(function (b) {
+  var out = box.querySelector('.pfb'), btns = box.querySelectorAll('.mbtn');
+  function tryPair(a, b) {
+    if (sel) { sel.setAttribute('aria-pressed', 'false'); sel = null; }
+    if (a.dataset.k === b.dataset.k) {
+      num++;
+      [a, b].forEach(function (x) { x.dataset.m = num; x.classList.add('m' + num, 'matched-now'); x.setAttribute('aria-disabled', 'true'); });
+      var p = s.pairs[+a.dataset.k];
+      out.innerHTML = fb('good', 'Match!', '<b>' + esc(p[0]) + ':</b> ' + t(p[1]));
+      if (--left === 0) {
+        box.querySelector('.after').innerHTML = '<p class="key">' + t(s.after) + ' ' + sayBtn(tp(s.after)) + '</p>';
+        finishStop(i);
+      }
+    } else {
+      shake(a); shake(b);
+      out.innerHTML = fb('bad', 'Not a match', 'Try another one.');
+    }
+  }
+  btns.forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.dataset.m) return;
       if (!sel || sel.dataset.side === b.dataset.side) {
@@ -1014,21 +1288,11 @@ function mountMatch(i, box) {
         if (sel === b) { sel = null; return; }
         sel = b; b.setAttribute('aria-pressed', 'true'); return;
       }
-      var a = sel; sel = null; a.setAttribute('aria-pressed', 'false');
-      if (a.dataset.k === b.dataset.k) {
-        num++;
-        [a, b].forEach(function (x) { x.dataset.m = num; x.classList.add('m' + num, 'matched-now'); x.setAttribute('aria-disabled', 'true'); });
-        var p = s.pairs[+a.dataset.k];
-        out.innerHTML = fb('good', 'Match!', '<b>' + esc(p[0]) + ':</b> ' + t(p[1]));
-        if (--left === 0) {
-          box.querySelector('.after').innerHTML = '<p class="key">' + t(s.after) + ' ' + sayBtn(tp(s.after)) + '</p>';
-          finishStop(i);
-        }
-      } else {
-        shake(a); shake(b);
-        out.innerHTML = fb('bad', 'Not a match', 'Try another one.');
-      }
+      tryPair(sel, b);
     });
+    /* drag a skill onto a meaning, or a meaning onto a skill */
+    enableDrag(b, function () { return box.querySelectorAll('.mbtn[data-side="' + (b.dataset.side === 'a' ? 'b' : 'a') + '"]'); },
+      function (target) { if (!b.dataset.m && !target.dataset.m) tryPair(b, target); });
   });
 }
 
@@ -1036,32 +1300,35 @@ function mountMatch(i, box) {
 function mountGather(i, box) {
   var s = STOPS[i], W = T(), got = 0;
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
+    '<p class="hint">Tap a question, or drag it into your ' + t('{bag}') + '.</p>' +
     '<div class="bag"><div class="bagicon" id="bagIcon">' + ICONS.bag + '</div><div style="flex:1 1 220px"><b>Your ' + t('{bag}') + ':</b> <span class="counter" id="bagCount">0 of 3</span>' +
     '<ol class="slots"><li class="slot">Empty</li><li class="slot">Empty</li><li class="slot">Empty</li></ol></div></div>' +
     '<div class="cards">' + shuffle(s.cards.map(function (c, k) { return k; })).map(function (k) { return '<button type="button" class="gcard" data-k="' + k + '">' + t(s.cards[k].t) + '</button>'; }).join('') + '</div>' +
     '<div class="pfb" aria-live="polite"></div><div class="after"></div>';
-  var out = box.querySelector('.pfb'), slots = box.querySelectorAll('.slot');
+  var out = box.querySelector('.pfb'), slots = box.querySelectorAll('.slot'), bag = box.querySelector('.bag');
+  function take(b, dropped) {
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    var c = s.cards[+b.dataset.k];
+    if (c.ok) {
+      var slot = slots[got]; got++;
+      b.setAttribute('aria-disabled', 'true');
+      out.innerHTML = fb('good', 'Good choice', t(c.fb));
+      var count = got;
+      (dropped ? Promise.resolve() : fly(b, slot)).then(function () {
+        b.hidden = true; slot.textContent = tp(c.t); slot.classList.add('full');
+        bump(document.getElementById('bagIcon'));
+        document.getElementById('bagCount').textContent = count + ' of 3';
+        if (count === 3) showCompare();
+      });
+    } else {
+      b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); shake(b);
+      b.insertAdjacentHTML('beforeend', '<span class="tag">Not now</span>');
+      out.innerHTML = fb('ok', 'Not yet', t(c.fb));
+    }
+  }
   box.querySelectorAll('.gcard').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (b.getAttribute('aria-disabled') === 'true') return;
-      var c = s.cards[+b.dataset.k];
-      if (c.ok) {
-        var slot = slots[got]; got++;
-        b.setAttribute('aria-disabled', 'true');
-        out.innerHTML = fb('good', 'Good choice', t(c.fb));
-        var count = got;
-        fly(b, slot).then(function () {
-          b.hidden = true; slot.textContent = tp(c.t); slot.classList.add('full');
-          bump(document.getElementById('bagIcon'));
-          document.getElementById('bagCount').textContent = count + ' of 3';
-          if (count === 3) showCompare();
-        });
-      } else {
-        b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); shake(b);
-        b.insertAdjacentHTML('beforeend', '<span class="tag">Not now</span>');
-        out.innerHTML = fb('ok', 'Not yet', t(c.fb));
-      }
-    });
+    b.addEventListener('click', function () { take(b, false); });
+    enableDrag(b, function () { return [bag]; }, function () { take(b, true); });
   });
   function showCompare() {
     box.querySelectorAll('.gcard').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
@@ -1126,9 +1393,10 @@ function mountSpot(i, box) {
 
 /* Puzzles 4, 5 and 6 (deal): sort cards into groups */
 function dealer(box, cfg) {
-  var cur = 0, placed = {}, busy = false;
+  var cur = 0, placed = {}, busy = false, scene = cfg.scene ? makeScene(box, state.theme, cfg.scene.sid, cfg.items.length) : null;
   cfg.buckets.forEach(function (b) { placed[b.id] = []; });
   box.insertAdjacentHTML('beforeend',
+    '<p class="hint">Tap a group, or drag the card onto it.<span class="kbtip"> On a keyboard, press 1, 2, or 3.</span></p>' +
     '<div class="deal"><div class="deckcount"></div><div class="dcard" tabindex="-1"><p></p></div></div>' +
     '<div class="buckets" role="group" aria-label="Choose a group">' + cfg.buckets.map(function (b) {
       return '<button type="button" class="bucket" data-b="' + b.id + '"><span class="bicon">' + ICONS[b.id] + '</span><span class="blabel">' + esc(b.label) + '</span><span class="bgloss">' + t(b.gloss) + '</span><span class="bcount" aria-hidden="true">0</span></button>';
@@ -1144,21 +1412,33 @@ function dealer(box, cfg) {
     });
   }
   show();
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (busy || b.getAttribute('aria-disabled') === 'true') return;
-      var it = cfg.items[cur], r = it.judge(b.dataset.b);
-      out.innerHTML = fb(r.kind, r.title, r.text);
-      if (r.kind === 'bad') { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(card); return; }
-      busy = true; placed[b.dataset.b].push(tp(it.t));
-      fly(card, b).then(function () {
-        var c = b.querySelector('.bcount'); c.textContent = placed[b.dataset.b].length; bump(c);
-        busy = false; cur++;
-        if (cur < cfg.items.length) show();
-        else { box.querySelector('.deal').remove(); box.querySelector('.buckets').remove(); cfg.onDone(placed); }
-      });
+  function choose(b, dropped) {
+    if (busy || cur >= cfg.items.length || b.getAttribute('aria-disabled') === 'true') return;
+    var it = cfg.items[cur], r = it.judge(b.dataset.b);
+    out.innerHTML = fb(r.kind, r.title, r.text);
+    if (r.kind === 'bad') { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(card); return; }
+    busy = true; placed[b.dataset.b].push(tp(it.t));
+    (dropped ? Promise.resolve() : fly(card, b)).then(function () {
+      var c = b.querySelector('.bcount'); c.textContent = placed[b.dataset.b].length; bump(c);
+      if (scene) scene.step();
+      busy = false; cur++;
+      if (cur < cfg.items.length) show();
+      else {
+        box.querySelector('.hint').remove(); box.querySelector('.deal').remove(); box.querySelector('.buckets').remove();
+        if (scene) scene.complete();
+        cfg.onDone(placed);
+      }
     });
-  });
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { choose(b, false); }); });
+  enableDrag(card, function () { return btns; }, function (b) { choose(b, true); });
+  /* Keys 1-3 work anywhere on the page while this sorter is showing */
+  function onKey(e) {
+    if (!box.isConnected || cur >= cfg.items.length) { document.removeEventListener('keydown', onKey); return; }
+    if (!/^[1-3]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !document.getElementById('setPanel').hidden) return;
+    var b = btns[+e.key - 1]; if (b) { e.preventDefault(); choose(b, false); }
+  }
+  document.addEventListener('keydown', onKey);
 }
 function summary(buckets, placed, title) {
   return '<h3>' + title + '</h3><div class="sumgrid">' + buckets.map(function (b) {
@@ -1170,7 +1450,7 @@ function mountDeal(i, box) {
   var s = STOPS[i];
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>';
   dealer(box, {
-    noun: s.noun, buckets: s.buckets,
+    noun: s.noun, buckets: s.buckets, scene: { sid: s.id },
     items: s.items.map(function (it) {
       return { t: it.t, judge: function (b) {
         var kind = it.best.indexOf(b) > -1 ? 'good' : (it.ok || []).indexOf(b) > -1 ? 'ok' : 'bad';
@@ -1199,7 +1479,7 @@ function mountPlan(i, box) {
     ownBox.hidden = true;
     area.innerHTML = '<h2 class="q">' + t(s.prompt2) + ' ' + sayBtn(s.prompt2) + '</h2>';
     dealer(area, {
-      noun: 'Step', buckets: B,
+      noun: 'Step', buckets: B, scene: { sid: s.id },
       items: steps.map(function (st) {
         return { t: st, judge: function (b) {
           var tip = '';

@@ -282,8 +282,9 @@ main{flex:1;padding:20px 0 40px}
 .badge .actions{justify-content:center}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 
-footer{border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted);padding:14px 0 18px}
-footer p{margin:0 0 .4em}
+footer{border-top:1px solid var(--line);font-size:.75rem;line-height:1.45;color:var(--muted);padding:10px 0 12px;margin-top:8px}
+footer p{margin:0 0 .3em}
+footer p:last-child{margin:0}
 
 /* scenes that build up while you sort */
 @media (hover:none) and (pointer:coarse){.kbtip{display:none}}
@@ -390,10 +391,8 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <main id="app" tabindex="-1"></main>
 <div class="sr" id="sr" aria-live="polite"></div>
 <footer><div class="wrap">
-  <p>Based on <i>AI Fluency: Framework &amp; Foundations</i>, Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic, and on <i>The AI Fluency Framework</i> by Dakan and Feller. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
-  <p>This is a free adapted version, rewritten as a game, shared under the same license. It is not an official Anthropic course.</p>
-  <p>Your progress and settings are saved only in this browser. Nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6 (December 2026)</p>
+  <p>A free game adapted from <i>AI Fluency: Framework &amp; Foundations</i> (Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic) and <i>The AI Fluency Framework</i> by Dakan and Feller, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Not an official Anthropic course. Your progress stays in this browser; nothing is sent anywhere.</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.1 (December 2026)</p>
 </div></footer>
 
 <script>

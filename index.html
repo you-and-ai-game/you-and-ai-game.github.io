@@ -392,7 +392,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <div class="sr" id="sr" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>A free game adapted from <i>AI Fluency: Framework &amp; Foundations</i> (Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic) and <i>The AI Fluency Framework</i> by Dakan and Feller, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Not an official Anthropic course. Your progress stays in this browser; nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.1 (December 2026)</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.2 (December 2026)</p>
 </div></footer>
 
 <script>
@@ -1233,19 +1233,81 @@ function fly(fromEl, toEl) {
   var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.35)', opacity: .15 }], { duration: 600, easing: 'cubic-bezier(.5,0,.3,1)' });
   return new Promise(function (res) { var finished = false; var done = function () { if (finished) return; finished = true; c.remove(); res(); }; an.onfinish = done; setTimeout(done, 900); });
 }
-function confetti() {
+/* Celebrations, themed to each world. Used only at big moments:
+   'big'   = the Level complete screen;
+   'small' = a quick sparkle around a new picture piece (only in parts without a scene finale).
+   Purely decorative, never blocks a click, and skipped when Motion is off. */
+var CELEBRATE = {
+  road: { cols: ['#f2b95a', '#ffd27a', '#e9893a', '#c8752a', '#a8551d'], small: 'spark' },
+  hood: { cols: ['#e05a7a', '#f08fb0', '#f2b95a', '#2f8fbf', '#1d6b58', '#9b8cff'], small: 'petal' },
+  star: { cols: ['#6fe3d6', '#9b8cff', '#ffd27a', '#eaeeff', '#ff9bd2'], small: 'star' }
+};
+function celebrate(size, el) {
   if (calm()) return;
-  var cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv);
-  var W = cv.width = innerWidth, H = cv.height = innerHeight, ctx = cv.getContext('2d');
-  var cs = getComputedStyle(document.body), cols = [cs.getPropertyValue('--accent'), cs.getPropertyValue('--good'), '#f2b95a', '#e07a5f', '#9b8cff', '#6fe3d6'];
-  var P = []; for (var i = 0; i < 150; i++) P.push({ x: W / 2 + (Math.random() - .5) * 120, y: H * .35, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 4, s: Math.random() * 7 + 4, c: cols[i % cols.length].trim(), r: Math.random() * 6, vr: (Math.random() - .5) * .3 });
-  var start = performance.now();
+  var look = CELEBRATE[state.theme] || CELEBRATE.hood, cols = look.cols;
+  var old = document.getElementById('confetti'); if (old) old.remove();
+  var cv = document.createElement('canvas'); cv.id = 'confetti'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  var W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = cv.getContext('2d');
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var R = Math.random, P = [];
+  function col() { return cols[Math.floor(R() * cols.length)]; }
+  function add(o) {
+    P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, g: .2, drag: .99, s: 8, c: col(), rot: R() * 6.3, vr: (R() - .5) * .25,
+      sway: 0, sf: .05 + R() * .05, ph: R() * 6.3, life: 160, age: 0, delay: 0 }, o));
+  }
+  if (size === 'small' && el) {
+    var b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    for (var i = 0; i < 28; i++) {
+      var a = R() * 6.3, v = 3 + R() * 4.5;
+      add({ shape: look.small, x: cx + Math.cos(a) * b.width * .3, y: cy + Math.sin(a) * b.height * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        drag: .93, g: look.small === 'petal' ? .06 : look.small === 'spark' ? -.02 : 0, s: 5 + R() * 5, life: 55 + R() * 35, sway: look.small === 'petal' ? .8 : 0 });
+    }
+  } else if (state.theme === 'road') {
+    /* Lantern Night: sky lanterns drift up, with golden sparks from both sides */
+    for (var i = 0; i < 9; i++) add({ shape: 'lantern', x: W * (i + .5) / 9 + (R() - .5) * 40, y: H + 30 + R() * 160, vy: -(2.2 + R() * 1.4), g: 0, drag: 1, s: 15 + R() * 8, rot: 0, vr: 0, sway: .5, life: 270, c: R() < .5 ? '#f2b95a' : '#e9893a' });
+    for (var i = 0; i < 80; i++) { var side = i % 2; add({ shape: 'spark', x: side ? W + 5 : -5, y: H * (.75 + R() * .2), vx: (side ? -1 : 1) * (3 + R() * 7), vy: -(7 + R() * 9), g: .07, drag: .985, s: 4 + R() * 5, life: 130 + R() * 70, delay: R() * 25 }); }
+    for (var i = 0; i < 50; i++) add({ shape: 'bit', x: R() * W, y: -20 - R() * H * .4, vy: 1.5 + R() * 2, g: .03, drag: .99, vmax: 2.6, s: 7 + R() * 5, sway: 1.1, life: 240 });
+  } else if (state.theme === 'star') {
+    /* Starward: a burst of stars from the middle, then shooting stars across the sky */
+    for (var i = 0; i < 110; i++) { var a = R() * 6.3, v = 3 + R() * 10; add({ shape: R() < .75 ? 'star' : 'spark', x: W / 2, y: H * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .015, drag: .955, s: 6 + R() * 9, life: 150 + R() * 70, vr: (R() - .5) * .06 }); }
+    for (var i = 0; i < 5; i++) add({ shape: 'shoot', x: W * (.5 + R() * .6), y: R() * H * .35, vx: -(13 + R() * 7), vy: 5 + R() * 3, g: 0, drag: 1, s: 3, life: 45, delay: 20 + i * 22, c: '#eaeeff' });
+  } else {
+    /* Our Neighborhood: two bursts of flower petals and confetti, like a street fair */
+    for (var i = 0; i < 150; i++) { var side = i % 2; add({ shape: R() < .55 ? 'petal' : 'bit', x: side ? W + 5 : -5, y: H * .85, vx: (side ? -1 : 1) * (4 + R() * 9), vy: -(13 + R() * 9), g: .3, drag: .97, vmax: 1.4 + R() * 1.2, s: 8 + R() * 6, sway: 1.2, life: 230 + R() * 50, delay: R() * 12 }); }
+  }
+  function star(r, pts) { ctx.beginPath(); for (var k = 0; k < pts * 2; k++) { var rr = k % 2 ? r * .45 : r, an = k * Math.PI / pts - Math.PI / 2; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fill(); }
+  function draw(p, alpha) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = alpha; ctx.fillStyle = p.c;
+    if (p.shape === 'bit') { ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2)); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
+    else if (p.shape === 'petal') { ctx.rotate(p.rot); ctx.beginPath(); ctx.ellipse(0, 0, p.s / 2, p.s / 3.6, 0, 0, 6.3); ctx.fill(); }
+    else if (p.shape === 'spark') { ctx.globalAlpha = alpha * .18; ctx.beginPath(); ctx.arc(0, 0, p.s * .75, 0, 6.3); ctx.fill(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(0, 0, p.s / 2.8, 0, 6.3); ctx.fill(); }
+    else if (p.shape === 'star') { ctx.rotate(p.rot); ctx.globalAlpha = alpha * (.65 + .35 * Math.sin(p.age * .3 + p.ph)); star(p.s / 2, 5); }
+    else if (p.shape === 'lantern') {
+      var w = p.s, h = p.s * 1.3; ctx.rotate(Math.sin(p.age * .04 + p.ph) * .08);
+      ctx.globalAlpha = alpha * .25; ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(0, 0, w * 1.2, 0, 6.3); ctx.fill();
+      ctx.globalAlpha = alpha; ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2.6, h / 2); ctx.lineTo(-w / 2.6, h / 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.ellipse(0, h / 2 - 3, w / 6, w / 8, 0, 0, 6.3); ctx.fill();
+    }
+    else if (p.shape === 'shoot') { var gr = ctx.createLinearGradient(0, 0, -p.vx * 6, -p.vy * 6); gr.addColorStop(0, p.c); gr.addColorStop(1, 'rgba(234,238,255,0)'); ctx.strokeStyle = gr; ctx.lineWidth = p.s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-p.vx * 6, -p.vy * 6); ctx.stroke(); }
+    ctx.restore();
+  }
+  var last = performance.now(), stopAt = last + 6000;
   (function frame(now) {
+    if (!cv.isConnected) return;
+    var dt = Math.min((now - last) / 16.7, 3); last = now;
     ctx.clearRect(0, 0, W, H);
-    P.forEach(function (p) { p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
-    if (now - start < 3200) requestAnimationFrame(frame); else cv.remove();
-  })(start);
-  setTimeout(function () { if (cv.isConnected) cv.remove(); }, 4500);
+    var alive = 0;
+    P.forEach(function (p) {
+      p.age += dt; if (p.age < p.delay) { alive++; return; }
+      var t = p.age - p.delay; if (t > p.life) return;
+      alive++;
+      p.vx *= Math.pow(p.drag, dt); p.vy = p.vy * Math.pow(p.drag, dt) + p.g * dt;
+      if (p.vmax && p.vy > p.vmax) p.vy = p.vmax;   /* light pieces flutter down slowly */
+      p.x += (p.vx + Math.sin(t * p.sf + p.ph) * p.sway) * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      draw(p, Math.min(1, t / 6, (p.life - t) / 25));
+    });
+    if (alive && now < stopAt) requestAnimationFrame(frame); else cv.remove();
+  })(last);
 }
 
 /* ---------- picture tiles (the six pieces) ---------- */
@@ -1421,6 +1483,8 @@ function finishStop(i) {
     '<div class="actions center"><button type="button" class="btn big" data-go="' + (all ? 'badge' : 'map') + '">' + (all ? 'See your prize' : 'Back to the map') + '</button></div>';
   announce((first ? 'You found a ' + W.piece + '! ' : '') + W.Pieces + ': ' + n + ' of ' + N + '.');
   setTimeout(function () { try { prize.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }, calm() ? 0 : 700);
+  /* a new piece gets a small sparkle, unless the scene already had its own finale */
+  if (first && !(W.scenes && W.scenes[s.id])) setTimeout(function () { var t1 = prize.querySelector('.onetile'); if (t1 && view.name === 'stop') celebrate('small', t1); }, 1500);
 }
 
 /* Puzzle 1 (match): match each skill to what it means */
@@ -1725,7 +1789,7 @@ function renderBadge() {
     '<button type="button" class="btn secondary" id="otherWorld">Try another world</button></div></div>';
   document.getElementById('otherWorld').addEventListener('click', function () { returnTo = null; go({ name: 'home' }); });
   announce('You finished Level 1 and earned the Delegation badge.');
-  setTimeout(confetti, 900); setTimeout(function () { sfx('fanfare'); }, 900);
+  setTimeout(function () { celebrate('big'); sfx('fanfare'); }, 900);
 }
 
 /* ---------- clicks ---------- */

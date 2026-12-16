@@ -257,6 +257,7 @@ main{flex:1;padding:20px 0 40px}
 .pickrow button{min-height:56px;padding:10px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:600 1rem var(--body);cursor:pointer}
 .pickrow button:hover{border-color:var(--accent)}
 .pickrow button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.pickrow .hint2{display:block;font-weight:400;font-size:.85rem;margin-top:2px;opacity:.85}
 .own{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .own label{width:100%;font-weight:600}
 .own input{flex:1 1 220px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit}
@@ -392,7 +393,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <div class="sr" id="sr" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>A free game adapted from <i>AI Fluency: Framework &amp; Foundations</i> (Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic) and <i>The AI Fluency Framework</i> by Dakan and Feller, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Not an official Anthropic course. Your progress stays in this browser; nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.2 (December 2026)</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.3 (December 2026)</p>
 </div></footer>
 
 <script>
@@ -979,13 +980,16 @@ var COURSE = {
     { id: 's6', topic: 'Plan a real task', type: 'plan',
       prompt: 'Pick a small task from your own life.',
       prompt2: "Now choose who does each step. There are no wrong answers. It's your plan.",
+      /* Everyday tasks that fit every age, from 9 to 99. Each has 5 steps (the scene has 5 spots). */
       tasks: [
-        { label: 'Write an important email', task: 'write an important email',
-          steps: ['Decide what I need the reader to do', 'Write a first draft', 'Make it shorter and clearer', 'Check names, dates, and facts', "Decide when it's ready to send"] },
-        { label: 'Make a short presentation', task: 'make a short presentation',
-          steps: ['Choose my main message', 'Think of ideas for the slides', 'Put the slides in order', 'Check facts and numbers', 'Practice out loud'] },
-        { label: 'Plan a meeting', task: 'plan a meeting',
-          steps: ['Decide the goal of the meeting', 'Make a list of topics', 'Choose who to invite', 'Write the invitation', 'Decide what happens after the meeting'] }
+        { label: 'Send an important message', hint: 'Email, text, chat, or letter', task: 'send an important message',
+          steps: ['Decide what I need the reader to know or do', 'Write a first draft', 'Make it shorter and clearer', 'Check names, dates, and facts', "Decide when it's ready to send"] },
+        { label: 'Plan a get-together', hint: 'A party, family dinner, or potluck', task: 'plan a get-together with people I care about',
+          steps: ['Decide who to invite and why', 'Think of ideas for food and things to do', 'Write the invitation', 'Check the date, place, and who can come', 'Decide the final plan'] },
+        { label: 'Plan a meeting', hint: 'For work, a club, or your community', task: 'plan a meeting',
+          steps: ['Decide the goal of the meeting', 'Make a list of topics', 'Choose who to invite', 'Write the invitation', 'Decide what happens after the meeting'] },
+        { label: 'Learn something new', hint: 'A hobby, a skill, or a school topic', task: 'learn something new',
+          steps: ['Choose what I want to learn and why', 'Get a simple explanation to start', 'Make a practice plan', 'Check facts with trusted sources', 'Explain it back in my own words'] }
       ],
       ownSteps: ['Decide my goal', 'Think of ideas', 'Make a first version', 'Check the facts', "Decide when it's done"]
     }
@@ -1710,12 +1714,13 @@ function mountDeal(i, box) {
 function mountPlan(i, box) {
   var s = STOPS[i], picked = false;
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
-    '<div class="pickrow" role="group" aria-label="Pick a task">' + s.tasks.map(function (x, k) { return '<button type="button" data-task="' + k + '" aria-pressed="false">' + esc(x.label) + '</button>'; }).join('') +
-    '<button type="button" data-task="own" aria-pressed="false">My own idea</button></div>' +
-    '<div class="own" hidden><label for="ownTask">Your task, in a few words</label><input id="ownTask" type="text" maxlength="120" autocomplete="off" placeholder="For example: plan a family party"><button type="button" class="btn secondary" id="useOwn">Use this</button></div>' +
+    '<div class="pickrow" role="group" aria-label="Pick a task">' + s.tasks.map(function (x, k) { return '<button type="button" data-task="' + k + '" aria-pressed="false">' + esc(x.label) + (x.hint ? ' <span class="hint2">' + esc(x.hint) + '</span>' : '') + '</button>'; }).join('') +
+    '<button type="button" data-task="own" aria-pressed="false">My own idea <span class="hint2">Anything from your life</span></button></div>' +
+    '<div class="own" hidden><label for="ownTask">Your task, in a few words</label><input id="ownTask" type="text" maxlength="120" autocomplete="off" placeholder="For example: start a vegetable garden"><button type="button" class="btn secondary" id="useOwn">Use this</button></div>' +
     '<div id="planArea"></div>';
   var ownBox = box.querySelector('.own'), input = box.querySelector('#ownTask'), area = box.querySelector('#planArea');
   var B = [{ id: 'me', label: 'You', gloss: 'You do it' }, { id: 'tog', label: 'Together', gloss: 'You and AI' }, { id: 'ai', label: 'AI', gloss: 'AI does it, you check' }];
+  var lastTip = '';
   function start(task, steps) {
     if (picked) return; picked = true;
     box.querySelectorAll('[data-task]').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
@@ -1728,6 +1733,8 @@ function mountPlan(i, box) {
           var tip = '';
           if (b === 'ai' && /check/i.test(st)) tip = 'Tip: AI can get facts wrong. You may want to check them yourself.';
           else if (b === 'ai' && /^decide/i.test(st)) tip = 'Tip: big decisions are usually yours to make.';
+          else if (b === 'ai' && /own words/i.test(st)) tip = 'Tip: putting it in your own words is how you know you really learned it.';
+          lastTip = tip;
           return { kind: tip ? 'ok' : 'good', title: 'Added to your plan', text: esc(tip || 'Nice choice.') };
         } };
       }),
@@ -1738,7 +1745,8 @@ function mountPlan(i, box) {
           'We will do together: ' + low(placed.tog) + '.\n' +
           'You can help with: ' + low(placed.ai) + '.\n' +
           'Before we start, ask me a few questions so you understand my goal.';
-        area.querySelector('.pfb').innerHTML = fb('good', 'Your plan is ready!', 'You chose who does each step.');
+        /* keep the last step's tip, so it isn't lost when the plan finishes */
+        area.querySelector('.pfb').innerHTML = fb('good', 'Your plan is ready!', esc(lastTip ? lastTip + ' ' : '') + 'You chose who does each step.');
         area.querySelector('.after').innerHTML = summary(B, placed, 'Your plan') +
           '<p>Try it for real. Copy this and paste it into any AI tool you use, like Claude, Microsoft Copilot, or ChatGPT. Then talk back and forth.</p>' +
           '<label class="eyebrow" for="starter">Your starter message</label><textarea id="starter" class="prompt" readonly></textarea>' +

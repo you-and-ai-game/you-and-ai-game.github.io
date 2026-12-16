@@ -3,12 +3,12 @@
 A free game about working well with AI. Choose your path through one of three worlds:
 Traveler's Road, Our Neighborhood, or Starward. The lessons are the same in every world.
 
-- Free, no sign-up, about 15 minutes
+- Free, no sign-up, about 15 minutes a level
 - Works on phones, tablets, and computers, with no install
 - Settings for bigger text, less motion, sound effects, and read-aloud
 - Nothing you do is sent anywhere. Progress is saved only in your own browser.
 
-Level 1 (Delegation) is ready. Description, Discernment, and Diligence are coming soon.
+Levels 1 (Delegation) and 2 (Description) are ready. Discernment and Diligence are coming soon.
 
 ## Credits
 

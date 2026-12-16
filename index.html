@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You &amp; AI</title>
 <!--
-  You & AI (working title was "AI Fluency Journey") - v0.6 (2026-12-04)
-  When a new level is built, raise LEVELS_READY in the ENGINE; the "levels ready" notice
-  on the home screen updates itself and disappears once all four levels exist.
+  You & AI (working title was "AI Fluency Journey") - v0.7 (2026-12-16)
+  To add a level: write its COURSE (section 2), add it to COURSES, and give each world
+  an "L<n>" block in THEMES (story, scenes, picture, map). LEVELS_READY counts COURSES,
+  so the "levels ready" notice on the home screen updates itself.
   Also update the version line in the footer.
-  A game for ages 9 to 99. Plain English (CEFR A2-B1).
-  One engine, three worlds, Level 1 (Delegation) with six puzzle parts.
+  A game for ages 9 to 99. Plain English (CEFR A2-B1). About 15 minutes a level.
+  One engine, three worlds. Level 1 (Delegation) and Level 2 (Description), six parts each.
+  Progress: state.done holds every finished part by its id (s1-s6 for Level 1, L2s1-L2s6 for Level 2).
   Layout of this file:
     1. THEMES  - words, guide, helper, places, map art and puzzle text for each world
     2. COURSE  - the lessons and puzzles, written once and shared by every world
-    3. ENGINE  - screens, map, puzzles (match, gather, spot, deal, plan), settings
+    3. ENGINE  - screens, map, puzzles (match, gather, spot, deal, plan, order, build), settings
   Based on "AI Fluency: Framework & Foundations", Copyright 2025 Rick Dakan,
   Joseph Feller, and Anthropic, CC BY-NC-SA 4.0. This adaptation uses the same license.
 -->
@@ -365,6 +367,43 @@ footer p:last-child{margin:0}
 @keyframes fillup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spinin{from{transform:rotate(-12deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes assemble{from{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* levels */
+.lvtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
+.lvtabs button{min-height:40px;padding:4px 12px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:700 .85rem system-ui,sans-serif;cursor:pointer}
+.lvtabs button:hover:not(:disabled){border-color:var(--accent)}
+.lvtabs button[aria-current=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.lvtabs button:disabled{cursor:default;color:var(--muted);border-style:dashed}
+.mk.next{width:auto;min-width:46px;border-radius:99px;padding:0 14px;font-size:.85rem;white-space:nowrap;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);animation:pulse 2s infinite}
+.face.guest{background:var(--surface);border:2px solid var(--line)}
+/* order puzzle */
+.oslots{list-style:none;margin:10px 0 16px;padding:10px;display:grid;gap:8px;border:2px dashed var(--accent);border-radius:var(--r);background:var(--bg)}
+.oslot{display:flex;align-items:center;gap:10px;min-height:48px;border:2px dashed var(--line);border-radius:var(--r);padding:6px 12px;color:var(--muted);background:var(--surface)}
+.oslot .onum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .95rem system-ui,sans-serif;border:2px solid var(--line);color:var(--muted)}
+.oslot.next{border-color:var(--accent)}
+.oslot.next .onum{border-color:var(--accent);color:var(--accent)}
+.oslot.full{border-style:solid;border-color:var(--good);background:var(--goodbg);color:var(--ink);font-weight:600;animation:pop .45s ease-out}
+.oslot.full .onum{background:var(--good);border-color:var(--good);color:var(--surface)}
+/* the request you build in Level 2 */
+.built{background:var(--bg);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0}
+.built p{margin:0 0 .55em}
+.built p:last-child{margin:0}
+.ptag{display:inline-block;min-width:7.2em;font:700 .72rem system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-right:8px;vertical-align:1px;border:1.5px solid var(--accent);color:var(--accent);text-align:center}
+.bucket .bnum{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:2px solid var(--accent);font:700 1rem system-ui,sans-serif}
+/* badges earned */
+.badgerow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 16px;padding:0;list-style:none}
+.badgerow li{font:700 .8rem system-ui,sans-serif;padding:6px 12px;border-radius:99px;border:2px dashed var(--line);color:var(--muted)}
+.badgerow li.got{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+/* Level 2 scene extras: a piece that wobbles and tumbles off, a gentle sway, a fly-past, and a lift-off */
+.pscene .mx .mtum{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.pscene .mx.go .mtum{animation:mxTumble 1.6s ease-in both}
+@keyframes mxTumble{0%{opacity:1;transform:translate(0,0) rotate(0)}20%{transform:translate(0,0) rotate(-14deg)}40%{transform:translate(0,0) rotate(12deg)}55%{opacity:1;transform:translate(6px,0) rotate(30deg)}100%{opacity:0;transform:translate(46px,34px) rotate(200deg)}}
+.pscene.complete .fx.sway{animation-name:fxSway;animation-duration:3.2s;animation-iteration-count:2;animation-timing-function:ease-in-out}
+@keyframes fxSway{0%{opacity:0;transform:translateX(0)}30%{opacity:.85}70%{opacity:.85}100%{opacity:0;transform:translateX(24px)}}
+.pscene.complete .fx.fly{animation-name:fxFly;animation-duration:3.4s;animation-timing-function:ease-in-out}
+@keyframes fxFly{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translate(var(--dx,-440px),var(--dy,0px))}}
+.pscene .lift{transition:transform 2.6s cubic-bezier(.5,0,.8,.4) .6s}
+.pscene.complete .lift{transform:translateY(-210px)}
+html.calm .pscene.complete .lift{transform:none}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
 @media (max-width:560px){
   h1{font-size:1.5rem}.card{padding:14px}
@@ -393,7 +432,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <div class="sr" id="sr" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>A free game adapted from <i>AI Fluency: Framework &amp; Foundations</i> (Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic) and <i>The AI Fluency Framework</i> by Dakan and Feller, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Not an official Anthropic course. Your progress stays in this browser; nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.6.3 (December 2026)</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.7 (December 2026)</p>
 </div></footer>
 
 <script>
@@ -453,7 +492,50 @@ var THEMES = {
       { t: 'Warm food and music wait for you.' },
       { t: 'The old bridge opens again on the 5th.', fact: true, fix: 'The old bridge opens again on the 12th.' },
       { t: 'Everyone is welcome!' }
-    ]
+    ],
+    /* Level 2: the road climbs into the mountains. Bramble is our own gentle mountain giant
+       (from folklore, not from any film or TV show): moss-green fur, a fern sprout, amber eyes, a grass scarf. */
+    L2: {
+      piece: 'tapestry piece', pieces: 'tapestry pieces', Pieces: 'Tapestry pieces',
+      levelIntro: 'Climb from the Foothills to the Summit. At each stop, solve a puzzle and find a piece of the mountain tapestry.',
+      finale: 'You found all six pieces. The mountain tapestry is whole again!',
+      guest: { name: 'Bramble, the mountain keeper' },
+      vocab: { doc: 'trail guide', readers: 'travelers crossing the pass', kind: 'a sign with a few short steps', length: 'short enough to read in the cold', style: 'calm and friendly' },
+      stops: {
+        L2s1: { place: 'The Foothills', say: [
+          ['g', 'Welcome back, traveler! Now the road climbs into the mountains.'],
+          ['h', "I'm ready! Just tell me what to do, and I'll do it."],
+          ['g', "That's our next lesson, Ember. It's called Description: telling AI clearly what you want."]] },
+        L2s2: { place: 'The Pine Woods', say: [
+          ['g', "Look at those giant footprints in the snow! Don't worry. They belong to a friend."],
+          ['x', "Hello, small travelers. I'm Bramble. I keep the mountain paths."],
+          ['x', 'Travelers often get lost at the High Pass. Could Ember make a trail guide for them?'],
+          ['h', 'Sure! A guide about... um... mountains?'],
+          ['g', "Ember needs more details. Let's help."]] },
+        L2s3: { place: "Bramble's Cave", say: [
+          ['x', 'Come in, out of the wind. I made warm berry tea.'],
+          ['h', "I'll write the whole trail guide right now, all at once!"],
+          ['g', 'Slow down, Ember. Big jobs go better in steps. We can tell Ember how to work.']] },
+        L2s4: { place: 'The Echo Cave', say: [
+          ['x', 'In the Echo Cave, your voice comes back to you. Say hello and listen!'],
+          ['g', 'You can also tell Ember how to act: short and quick, step by step, or honest like a coach.'],
+          ['g', 'Each card you sort lights a crystal in the cave.']] },
+        L2s5: { place: 'The High Ridge', say: [
+          ['x', 'Travelers stack stones into a cairn up here. It shows the way.'],
+          ['g', 'Here is a full request for Ember. Each sentence is Product, Process, or Performance.'],
+          ['g', 'Sort each sentence, and Bramble adds a stone to the cairn.']] },
+        L2s6: { place: 'The Summit', say: [
+          ['g', 'We made it to the top! Look at the sunrise.'],
+          ['x', 'Now describe a task from your own life. Each choice makes a mountain flower bloom.']] }
+      },
+      scenes: {
+        L2s4: { label: 'Crystals lit', done: 'The whole cave glows and sings!' },
+        L2s5: { label: 'Cairn stones', done: 'The cairn is tall. Travelers will find the way!' },
+        L2s6: { label: 'Flowers in bloom', done: 'The summit is in bloom. Your request is ready!' }
+      },
+      vague: 'The mountain is big. Be careful. Have a nice walk.',
+      good: 'Crossing the High Pass? Welcome! 1. Follow the blue stones. 2. Rest in the cave halfway up. 3. Cross the ridge before dark. Bramble keeps watch. Safe travels!'
+    }
   },
   hood: {
     name: 'Our Neighborhood', sub: 'The real world, starting at home',
@@ -505,7 +587,50 @@ var THEMES = {
       { t: 'Get friendly help with your resume.' },
       { t: 'Take the Number 7 bus to get there.', fact: true, fix: 'Take the Number 12 bus to get there.' },
       { t: 'Everyone is welcome!' }
-    ]
+    ],
+    /* Level 2: a field trip in Seattle. Real-world facts checked 2026-12-16 (see Design notes):
+       MoPOP's building is by Frank Gehry and the monorail runs through it; its Sound Lab has guitars and drums;
+       the Museum of Flight's Great Gallery is a big glass gallery of aircraft; all Space Shuttle astronauts
+       trained in the shuttle trainer in its Space Gallery. */
+    L2: {
+      piece: 'poster piece', pieces: 'poster pieces', Pieces: 'Poster pieces',
+      levelIntro: 'Explore Seattle, from Seattle Center to the Museum of Flight. At each stop, solve a puzzle and collect a piece of a Seattle poster.',
+      finale: 'You collected all six pieces. Your Seattle poster is complete!',
+      vocab: { doc: 'trip guide', readers: 'families on our trip', kind: 'a one-page plan for the day', length: 'short enough to read on a phone', style: 'friendly and clear' },
+      stops: {
+        L2s1: { place: 'Seattle Center', say: [
+          ['g', 'Welcome back! Our community group is planning a free field trip for families.'],
+          ['h', "Fun! Just tell me what to do, and I'll do it."],
+          ['g', "That's our next lesson. It's called Description: telling AI clearly what you want."]] },
+        L2s2: { place: 'The Monorail', say: [
+          ['g', "We're riding the monorail. Watch: it goes right through the MoPOP building!"],
+          ['g', 'Families on our trip will need a trip guide.'],
+          ['h', 'I can write a guide! About... um... Seattle?'],
+          ['g', "The app needs more details. Let's help."]] },
+        L2s3: { place: 'MoPOP', say: [
+          ['g', 'This is MoPOP, the Museum of Pop Culture. Frank Gehry designed its colorful, wavy building.'],
+          ['h', "I'll write the whole trip guide right now, all at once!"],
+          ['g', 'Slow down. Big jobs go better in steps. We can tell the app how to work.']] },
+        L2s4: { place: 'The Sound Lab', say: [
+          ['g', "MoPOP's Sound Lab lets you play real guitars and drums!"],
+          ['g', 'You can also tell the app how to act: short and quick, step by step, or honest like a coach.'],
+          ['g', 'Each card you sort adds an instrument to the band.']] },
+        L2s5: { place: 'The Museum of Flight', say: [
+          ['g', "Now we're at the Museum of Flight. The Great Gallery is a giant glass room full of airplanes."],
+          ['g', 'Here is a full request for the app. Each sentence is Product, Process, or Performance.'],
+          ['g', 'Sort each sentence, and a plane joins the gallery.']] },
+        L2s6: { place: 'The Space Gallery', say: [
+          ['g', 'This is the Space Gallery. Every Space Shuttle astronaut trained in the shuttle trainer here.'],
+          ['g', 'Now describe a task from your own life. Each choice builds a model rocket.']] }
+      },
+      scenes: {
+        L2s4: { label: 'Instruments', done: 'The band is ready to play!' },
+        L2s5: { label: 'Planes', done: 'The gallery is full of planes!' },
+        L2s6: { label: 'Rocket parts', done: '3, 2, 1, lift-off! Your request is ready.' }
+      },
+      vague: 'Seattle has museums. They are fun. Have a good trip.',
+      good: 'Family trip day! We start at MoPOP for music, movies, and games. After lunch, we visit the Museum of Flight to see real planes. Wear comfy shoes and bring water. See you there!'
+    }
   },
   star: {
     name: 'Starward', sub: 'A new world among the stars',
@@ -550,7 +675,55 @@ var THEMES = {
       { t: 'at 0900 hours.', fact: true, fix: 'at 1400 hours.' },
       { t: 'Meet us in the Launch Bay.', fact: true },
       { t: "You're going to love it here!" }
-    ]
+    ],
+    /* Level 2: Outpost Nine and the glowing world below. Lumo and the lagoon creatures are made up. */
+    L2: {
+      piece: 'hologram piece', pieces: 'hologram pieces', Pieces: 'Hologram pieces',
+      levelIntro: 'Explore Outpost Nine and the glowing world below. At each stop, solve a puzzle and collect a piece of a hologram.',
+      finale: 'You collected all six pieces. The hologram shines!',
+      guest: { name: 'Lumo, a local lifeform' },
+      vocab: { doc: 'field guide', readers: 'the new crew', kind: 'a short list of tips', length: 'short enough to read on a wrist screen', style: 'clear and welcoming' },
+      stops: {
+        L2s1: { place: 'Outpost Nine', say: [
+          ['g', 'We made it to Outpost Nine! The planet below glows in every color.'],
+          ['h', "I'm ready, Captain. Just tell me what to do, and I'll do it."],
+          ['g', "That's our next lesson, Halo. It's called Description: telling AI clearly what you want."]] },
+        L2s2: { place: 'The Neon Market', say: [
+          ['g', 'Someone is waving at us. Say hello!'],
+          ['x', 'Bloop! Hello! I am Lumo. My people live in the glowing forest.'],
+          ['x', 'Your new crew wants to visit us. Can Halo make a field guide for them?'],
+          ['h', 'Of course! A guide about... um... space?'],
+          ['g', "Halo needs more details. Let's help."]] },
+        L2s3: { place: 'The Glow Bridge', say: [
+          ['x', 'This bridge lights up under your feet. Bloop!'],
+          ['h', "I'll write the whole field guide right now, all at once!"],
+          ['g', 'Slow down, Halo. Big jobs go better in steps. We can tell Halo how to work.']] },
+        L2s4: { place: 'The Neon Forest', say: [
+          ['x', "Welcome to my forest! The plants glow when they're happy."],
+          ['g', 'You can also tell Halo how to act: short and quick, step by step, or honest like a coach.'],
+          ['g', 'Each card you sort makes a plant glow.']] },
+        L2s5: { place: 'The Crystal Lagoon', say: [
+          ['x', 'Many of my friends live in the lagoon. They are shy!'],
+          ['g', 'Here is a full request for Halo. Each sentence is Product, Process, or Performance.'],
+          ['g', 'Sort each sentence, and watch the water for new lifeforms.']] },
+        L2s6: { place: 'The Sky Spire', say: [
+          ['g', 'From the Sky Spire, we can send a signal across the galaxy.'],
+          ['x', 'Describe a task from your own life! Each choice lights a ring of the spire.']] }
+      },
+      scenes: {
+        L2s4: { label: 'Plants glowing', done: 'The whole forest is glowing!' },
+        L2s5: { label: 'New lifeforms', done: 'You met six new lifeforms!', facts: [
+          'A glimmerfin! It swims by humming a tune.',
+          'A puffdrift! It floats like a balloon and turns pink when it laughs.',
+          'A ribbon eel! It ties itself in a loose bow to sleep.',
+          'A shellbloom! Its shell opens like a flower at night.',
+          'A zipper skate! It glides so fast it leaves a trail of light.',
+          'Tidelights! Hundreds of tiny ones glow together like a galaxy.'] },
+        L2s6: { label: 'Rings lit', done: 'Signal sent! Your request is ready.' }
+      },
+      vague: 'The planet is nice. There are plants. Have fun.',
+      good: 'Welcome to the glowing forest, crew! 1. Blue plants are safe to touch. 2. Stay on the light path. 3. Wave hello to the Lumo people. They love it! Be back at the dock by night cycle.'
+    }
   }
 };
 
@@ -616,6 +789,13 @@ var ICONS = {
   auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h11M12 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   aug: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   agent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="12.5" r="1.6" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.6" fill="currentColor"/><path d="M12 7V3.5M9 21h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.4" fill="currentColor"/></svg>',
+  /* Level 2: the three parts of Description, and three ways AI can act */
+  product: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v9l-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M3 8l9 5 9-5M12 13v9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>',
+  process: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="16" width="7" height="6" rx="1.5" fill="currentColor"/><rect x="8.5" y="9.5" width="7" height="6" rx="1.5" fill="currentColor" opacity=".75"/><rect x="15" y="3" width="7" height="6" rx="1.5" fill="currentColor" opacity=".5"/></svg>',
+  perf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M19 9h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-4a2 2 0 0 1-2-2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  short: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>',
+  detail: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="5" r="2" fill="currentColor"/><circle cx="4" cy="12" r="2" fill="currentColor"/><circle cx="4" cy="19" r="2" fill="currentColor"/><path d="M9 5h12M9 12h12M9 19h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  honest: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M7.5 10.5l2 2 3.5-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="7" width="18" height="15" rx="3" fill="currentColor"/><rect x="9" y="11" width="6" height="3" rx="1" fill="var(--bg)"/></svg>',
   speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
@@ -626,6 +806,7 @@ function rnd(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 
 function tree(x, y, s, c) { return '<path d="M' + x + ' ' + (y - 22 * s) + 'L' + (x + 9 * s) + ' ' + y + 'H' + (x - 9 * s) + 'Z" fill="' + c + '"/>'; }
 function mapScenery(k) {
   var o = '', i, r;
+  if (LEVEL === 2) return mapScenery2(k);
   if (k === 'road') {
     o += '<defs><linearGradient id="mroad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe1bf"/><stop offset="1" stop-color="#e3cf9f"/></linearGradient></defs><rect width="360" height="600" fill="url(#mroad)"/>';
     o += '<path d="M0 92L34 52L58 76L98 26L136 84L170 58L200 92Z" fill="#b3a385"/><path d="M190 92L232 46L258 72L298 30L338 80L360 64V92Z" fill="#b3a385"/><path d="M98 26L88 40L96 38L101 43L108 37ZM298 30L288 43L296 41L301 46L308 40Z" fill="#faf4e4"/>';
@@ -700,7 +881,8 @@ var FISH = '<path d="M-16 0L-27 -8L-24 0L-27 8Z" fill="#8fa0ad"/><ellipse cx="0"
 var GULL = '<path d="M-11 0Q-5 -7 0 0Q5 -7 11 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-11 0Q-5 -7 0 0Q5 -7 11 0" stroke="#5a6670" stroke-width=".8" fill="none"/>';
 function sceneArt(k, sid, n) {
   var o = '', i, j, x, y, r, key = k + '-' + sid;
-  if (key === 'road-s4') { /* Lantern Night: each job lights a lantern over the market square */
+  if (/^L\d/.test(sid)) o = sceneArt2(k, sid, n);   /* Level 2 and later */
+  else if (key === 'road-s4') { /* Lantern Night: each job lights a lantern over the market square */
     o += '<defs><linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26244a"/><stop offset="1" stop-color="#a8604a"/></linearGradient><radialGradient id="sg1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="url(#sc1)"/><g class="fin">' + dots(11, 14, 50) + '</g>';
     o += '<path d="M0 160V122L18 108L36 122V112H58V98L76 84L94 98V124H112V104L132 90L152 104V128H176V110H198V94L220 78L242 94V120H264V104L286 90L308 104V122H330V110L346 98L360 110V160Z" fill="#1d1828"/>';
@@ -829,7 +1011,7 @@ function sceneArt(k, sid, n) {
     o += '<g class="mover"><g transform="translate(24,128) rotate(-17)"><path d="M-10 0L8 -4L14 0L8 4Z" fill="#e3e8ff"/><circle cx="-11" cy="0" r="2.5" fill="#6fe3d6"/></g></g>';
     /* finale: the ship arrives and the outpost signals hello */
     o += ripple(338, 26, 14, 14, '#6fe3d6', 2.4) + ripple(338, 26, 14, 14, '#6fe3d6', 2.9);
-  } else { /* star-s6 Command Deck: each plan step lights a star in your constellation */
+  } else if (key === 'star-s6') { /* Command Deck: each plan step lights a star in your constellation */
     o += '<defs><radialGradient id="scg"><stop offset="0" stop-color="#9b8cff" stop-opacity=".6"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient></defs>';
     o += '<rect width="360" height="160" fill="#0b1022"/>' + dots(23, 60, 160);
     var C = [[50, 112], [105, 62], [165, 100], [225, 50], [285, 96], [330, 46]];
@@ -844,10 +1026,12 @@ function sceneArt(k, sid, n) {
   }
   return '<svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + o + '</svg>';
 }
-var FIN_SFX = { 'road-s4': 'chime', 'road-s5': 'whoosh', 'road-s6': 'shimmer', 'hood-s4': 'chime', 'hood-s5': 'splash', 'hood-s6': 'pops', 'star-s4': 'whoosh', 'star-s5': 'chime', 'star-s6': 'shimmer' };
-var MISS_SFX = { 'road-s4': 'fizz', 'road-s5': 'fizz', 'hood-s4': 'swish', 'hood-s5': 'swish', 'star-s4': 'fizz' };
+var FIN_SFX = { 'road-s4': 'chime', 'road-s5': 'whoosh', 'road-s6': 'shimmer', 'hood-s4': 'chime', 'hood-s5': 'splash', 'hood-s6': 'pops', 'star-s4': 'whoosh', 'star-s5': 'chime', 'star-s6': 'shimmer',
+  'road-L2s4': 'shimmer', 'road-L2s5': 'chime', 'road-L2s6': 'fanfare', 'hood-L2s4': 'chime', 'hood-L2s5': 'whoosh', 'hood-L2s6': 'whoosh', 'star-L2s4': 'shimmer', 'star-L2s5': 'splash', 'star-L2s6': 'chime' };
+var MISS_SFX = { 'road-s4': 'fizz', 'road-s5': 'fizz', 'hood-s4': 'swish', 'hood-s5': 'swish', 'star-s4': 'fizz',
+  'road-L2s4': 'swish', 'hood-L2s5': 'swish', 'star-L2s4': 'fizz', 'star-L2s5': 'swish' };
 function makeScene(container, k, sid, n) {
-  var meta = THEMES[k].scenes[sid], count = 0, per = {}, key = k + '-' + sid;
+  var meta = LV().scenes[sid], count = 0, per = {}, key = k + '-' + sid;
   container.insertAdjacentHTML('beforeend', '<div class="pscene">' + sceneArt(k, sid, n) + '</div><p class="pcap"><span class="plabel"></span><span class="pfact" aria-live="polite"></span></p>');
   var wraps = container.querySelectorAll('.pscene'), wrap = wraps[wraps.length - 1];
   var labs = container.querySelectorAll('.pcap'), cap = labs[labs.length - 1], lab = cap.querySelector('.plabel'), fact = cap.querySelector('.pfact');
@@ -872,6 +1056,310 @@ function makeScene(container, k, sid, n) {
     },
     complete: function () { wrap.classList.add('complete'); fact.textContent = meta.done; sfx(FIN_SFX[key] || 'chime'); }
   };
+}
+
+/* ---------- Level 2 art (all original drawings) ---------- */
+/* Bramble, the gentle mountain keeper (Traveler's Road). x, y = feet; s = size. */
+function bramble(x, y, s, wave) {
+  var fur = '#5e7a4a', arm = function (d) { return '<path d="' + d + '" stroke="' + fur + '" stroke-width="7" fill="none" stroke-linecap="round"/>'; };
+  return at(x, y, '<ellipse cx="-8" cy="0" rx="8" ry="3.5" fill="#46603a"/><ellipse cx="8" cy="0" rx="8" ry="3.5" fill="#46603a"/>' +
+    '<path d="M-17 -1Q-21 -32 -14 -46Q-8 -60 0 -60Q8 -60 14 -46Q21 -32 17 -1Z" fill="' + fur + '"/>' +
+    arm('M-15 -36Q-24 -22 -20 -10') + (wave ? arm('M14 -38Q26 -46 24 -60') + '<circle cx="24" cy="-62" r="4.5" fill="' + fur + '"/>' : arm('M15 -36Q24 -22 20 -10')) +
+    '<ellipse cx="0" cy="-22" rx="9" ry="14" fill="#9fae8c"/><path d="M-11 -40Q0 -35 11 -40L11 -36Q0 -31 -11 -36Z" fill="#c9a24a"/>' +
+    '<ellipse cx="0" cy="-48" rx="8.5" ry="6.5" fill="#cdbb98"/>' +
+    '<circle cx="-3.2" cy="-49" r="1.9" fill="#e0a43a"/><circle cx="3.2" cy="-49" r="1.9" fill="#e0a43a"/><circle cx="-3.2" cy="-49" r=".9" fill="#2a1a0a"/><circle cx="3.2" cy="-49" r=".9" fill="#2a1a0a"/>' +
+    '<path d="M-3 -45Q0 -43 3 -45" stroke="#5a3d1e" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+    '<path d="M0 -60Q1 -67 5 -71M1.5 -64l4 -1.5M.8 -61.5l-4 -2" stroke="#8fc04f" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="-10" cy="-30" r="1.8" fill="#f2c14e"/><circle cx="11" cy="-18" r="1.8" fill="#e88fb0"/><circle cx="-8" cy="-12" r="1.5" fill="#f4f1ea"/>', ' scale(' + s + ')');
+}
+/* Lumo, a friendly glowing lifeform (Starward). x, y = middle of the body. */
+function lumo(x, y, s) {
+  return at(x, y, '<circle class="glow" r="16" fill="#ff7ad9" opacity=".25"/><path d="M-11 0Q-12 -14 0 -14Q12 -14 11 0Q6 3 0 1Q-6 3 -11 0Z" fill="#7df9ff" opacity=".92"/>' +
+    '<path d="M-8 1q-1 6 -3 9M-3 2q0 6 -1 10M3 2q0 6 1 10M8 1q1 6 3 9" stroke="#ff7ad9" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M-5 -13Q-8 -20 -10 -22M5 -13Q8 -20 10 -22" stroke="#7df9ff" stroke-width="1.4" fill="none"/><circle cx="-10" cy="-22" r="2.2" fill="#fff36b"/><circle cx="10" cy="-22" r="2.2" fill="#fff36b"/>' +
+    '<circle cx="-4" cy="-6" r="1.8" fill="#1b1040"/><circle cx="4" cy="-6" r="1.8" fill="#1b1040"/><path d="M-3 -2Q0 0 3 -2" stroke="#1b1040" stroke-width="1.1" fill="none" stroke-linecap="round"/>', ' scale(' + s + ')');
+}
+/* Faces for guest characters in the story */
+function guestSvg(k) {
+  if (k === 'road') return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 47Q4 20 14 11Q24 3 34 11Q44 20 42 47Z" fill="#5e7a4a"/><path d="M12 41Q24 46 36 41" stroke="#c9a24a" stroke-width="3.2" fill="none"/>' +
+    '<ellipse cx="24" cy="26" rx="12" ry="9.5" fill="#cdbb98"/><circle cx="19.5" cy="24.5" r="2.7" fill="#e0a43a"/><circle cx="28.5" cy="24.5" r="2.7" fill="#e0a43a"/><circle cx="19.5" cy="24.5" r="1.2" fill="#2a1a0a"/><circle cx="28.5" cy="24.5" r="1.2" fill="#2a1a0a"/>' +
+    '<path d="M20 30.5Q24 33 28 30.5" stroke="#5a3d1e" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M24 8Q25 4 29 2M25 5.5l3.5-.8" stroke="#8fc04f" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="19" r="1.9" fill="#f2c14e"/><circle cx="37" cy="35" r="1.9" fill="#e88fb0"/></svg>';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">' + lumo(24, 30, 1.3) + '</svg>';
+}
+/* The Level 2 picture for each world (cut into six pieces) */
+function picture2Svg(k) {
+  var o = '<svg viewBox="0 0 400 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">', i, r;
+  if (k === 'road') {
+    o += '<defs><linearGradient id="p2r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1b39c"/><stop offset=".6" stop-color="#f8d9aa"/><stop offset="1" stop-color="#fbeccb"/></linearGradient></defs>';
+    o += '<rect width="400" height="150" fill="url(#p2r)"/><circle cx="200" cy="74" r="24" fill="#ffd27a" opacity=".9"/>';
+    o += '<path d="M0 92L40 52L70 72L110 22L150 66L190 42L230 76L268 30L310 68L350 36L400 74V150H0Z" fill="#9a8fa8"/>';
+    o += '<path d="M110 22L100 36L108 34L114 40L121 33ZM268 30L258 44L266 42L272 47L279 41ZM350 36L341 48L349 46L354 51L360 45Z" fill="#fbf6ea"/>';
+    o += '<path d="M0 112Q70 82 150 100T300 92T400 98V150H0Z" fill="#6f8a5c"/><path d="M0 134Q90 112 200 126T400 120V150H0Z" fill="#4e6a3f"/>';
+    o += '<path d="M44 112Q54 94 66 112Z" fill="#2a2420"/>';
+    o += '<path d="M150 150C150 136 196 132 186 118S160 104 182 96" stroke="#e6d3a6" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    o += '<g fill="#5b8fd0"><circle cx="157" cy="141" r="2.4"/><circle cx="183" cy="124" r="2.2"/><circle cx="171" cy="108" r="2"/></g>';
+    [[24, 122], [36, 128], [96, 120], [112, 126], [236, 118], [252, 124], [372, 116], [386, 124]].forEach(function (p) { o += tree(p[0], p[1], .9, '#2f4a2a'); });
+    o += '<path d="M292 124Q312 106 338 124Z" fill="#8f8a80"/>' + bramble(315, 117, .55, true);
+    o += '<path d="M226 40q4-4 8 0q4-4 8 0M250 30q3-3 6 0q3-3 6 0" stroke="#6b5a45" stroke-width="1.4" fill="none"/>';
+  } else if (k === 'hood') {
+    o += '<defs><linearGradient id="p2h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe2f0"/><stop offset="1" stop-color="#f6efe4"/></linearGradient></defs>';
+    o += '<rect width="400" height="150" fill="url(#p2h)"/>';
+    o += '<path d="M262 104L310 62L322 58L334 63L384 104Z" fill="#c9d7de"/><path d="M300 70L310 62L322 58L334 63L344 72L332 69L322 74L312 69Z" fill="#fff"/>';
+    o += '<path d="M20 44H74" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>' + at(92, 40, planeArt(0, '#ffffff'), ' rotate(-8) scale(.9)');
+    o += '<rect y="128" width="400" height="22" fill="#7fae7a"/><path d="M0 140Q200 132 400 142" stroke="#e8dcc4" stroke-width="5" fill="none"/>';
+    o += '<g fill="#24434b"><path d="M236 130L239 50H241L244 130Z"/><path d="M229 130L238 70H239L233 130ZM251 130L242 70H241L247 130Z"/><ellipse cx="240" cy="48" rx="17" ry="4"/><path d="M231 46H249L245 38H235Z"/><rect x="239.3" y="18" width="1.4" height="22"/></g>';
+    o += '<path d="M0 108H400" stroke="#9aa5ad" stroke-width="4"/><path d="M30 108V130M210 108V130M300 108V130M370 108V130" stroke="#9aa5ad" stroke-width="3"/>';
+    o += '<path d="M56 130Q52 96 78 92Q92 70 114 86Q118 106 108 130Z" fill="#c8553d"/><path d="M96 130Q94 90 122 80Q146 74 152 98Q156 118 146 130Z" fill="#8e6cc2"/>';
+    o += '<path d="M136 130Q134 100 156 96Q178 94 182 112Q184 124 178 130Z" fill="#e0a43a"/><path d="M72 112Q86 102 100 110Q96 124 78 126Z" fill="#2f8fbf"/><path d="M114 102Q128 92 142 104Q136 116 120 116Z" fill="#c9cfd8"/>';
+    o += '<path d="M66 120Q68 104 82 100M104 120Q106 96 126 88M146 124Q146 108 162 104" stroke="#fff" stroke-width="2" opacity=".4" fill="none"/>';
+    o += '<g transform="translate(172,100)"><rect width="54" height="11" rx="5" fill="#f2f2f2" stroke="#1d6b58" stroke-width="1.5"/><path d="M8 3h7v4H8zM20 3h7v4h-7zM32 3h7v4h-7z" fill="#5d9cbd"/></g>';
+    [[330, 128], [346, 128], [20, 128], [200, 128]].forEach(function (p) { o += tree(p[0], p[1], .8, '#3f7660'); });
+  } else {
+    o += '<defs><linearGradient id="p2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b3a"/><stop offset="1" stop-color="#4a1470"/></linearGradient></defs>';
+    o += '<rect width="400" height="150" fill="url(#p2s)"/>';
+    r = rnd(61); o += '<g fill="#fff">'; for (i = 0; i < 40; i++) o += '<circle cx="' + (r() * 400).toFixed(1) + '" cy="' + (r() * 80).toFixed(1) + '" r="' + (r() * 1 + .3).toFixed(2) + '" opacity="' + (r() * .6 + .3).toFixed(2) + '"/>'; o += '</g>';
+    o += '<circle cx="330" cy="30" r="14" fill="#ffb3f0"/><circle cx="360" cy="54" r="6" fill="#9ff7ff"/>';
+    o += '<path d="M0 104Q60 80 130 96T260 88T400 92V150H0Z" fill="#2a0f4a"/><path d="M0 104Q60 80 130 96T260 88T400 92" stroke="#ff4fd8" stroke-width="2" fill="none" opacity=".8"/>';
+    o += '<path d="M0 128Q100 114 200 124T400 120V150H0Z" fill="#170a30"/><path d="M0 128Q100 114 200 124T400 120" stroke="#3dfcff" stroke-width="1.5" fill="none" opacity=".6"/>';
+    o += '<path d="M276 122Q306 84 336 122Z" fill="#20305a" stroke="#3dfcff" stroke-width="2"/><path d="M296 110h6v5h-6zM312 110h6v5h-6z" fill="#ffd27a"/><path d="M306 88V76" stroke="#3dfcff" stroke-width="1.5"/><circle cx="306" cy="75" r="2.2" fill="#ff4fd8"/>';
+    o += neonPlant(0, 60, 124, '#ff4fd8', true) + neonPlant(2, 104, 128, '#b6ff4a', true) + neonPlant(1, 150, 122, '#3dfcff', true) + neonPlant(0, 370, 128, '#ffb03d', true);
+    o += lumo(212, 82, 1.2);
+  }
+  return o + '</svg>';
+}
+/* A soft round glow: three circles that fade toward the edge */
+function softGlow(cx, cy, r, c) { return [1, .72, .45].map(function (k) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + Math.round(r * k) + '" fill="' + c + '" opacity=".11"/>'; }).join(''); }
+/* Small airplane, seen from above. kind 0 = jet, 1 = propeller plane, 2 = biplane. */
+function planeArt(kind, c) {
+  var st = ' fill="' + c + '" stroke="#55646c" stroke-width=".8"';
+  if (kind === 0) return '<path d="M-26 0Q-24 -3.5 16 -3.5Q25 -3 28 0Q25 3 16 3.5Q-24 3.5 -26 0Z"' + st + '/><path d="M-2 -3L-14 -16H-8L8 -3ZM-2 3L-14 16H-8L8 3Z"' + st + '/><path d="M-21 -2L-27 -10H-22L-16 -2ZM-21 2L-27 10H-22L-16 2Z"' + st + '/>';
+  var wings = '<rect x="-2" y="-19" width="8" height="38" rx="2"' + st + '/>' + (kind === 2 ? '<rect x="4" y="-17" width="5" height="34" rx="2"' + st + ' opacity=".8"/>' : '');
+  return wings + '<path d="M-20 0Q-18 -3 12 -3Q20 -2 22 0Q20 2 12 3Q-18 3 -20 0Z"' + st + '/><rect x="-19" y="-7" width="5" height="14" rx="1.5"' + st + '/><path d="M23.5 -7V7" stroke="#333" stroke-width="1.8" stroke-linecap="round"/>';
+}
+/* Glowing plants of the neon forest. kind 0 = mushroom, 1 = curly fern, 2 = bulb plant. lit = glowing. */
+function neonPlant(kind, x, y, c, lit) {
+  var fill = lit ? c : '#2a1d45', line = lit ? c : '#4a3a6a', o = lit ? softGlow(0, -24, 30, c) : '';
+  if (kind === 0) o += '<path d="M-4 -22V0H4V-22Z" fill="' + (lit ? '#f4e9ff' : '#3a2d5a') + '"/><path d="M-17 -21Q0 -46 17 -21Z" fill="' + fill + '"/>' + (lit ? '<circle cx="-6" cy="-29" r="2.4" fill="#fff" opacity=".8"/><circle cx="6" cy="-26" r="1.8" fill="#fff" opacity=".8"/>' : '');
+  else if (kind === 1) o += '<path d="M0 0Q-3 -22 4 -36Q11 -47 2 -49Q-5 -47 -1 -40Q2 -37 4 -40" stroke="' + line + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M1 -14l-8 -5M2 -24l8 -4" stroke="' + line + '" stroke-width="3" stroke-linecap="round"/>';
+  else o += '<path d="M0 0Q-5 -20 0 -40" stroke="' + line + '" stroke-width="3" fill="none"/><circle cx="0" cy="-42" r="6" fill="' + fill + '"/><circle cx="-8" cy="-28" r="4.2" fill="' + fill + '"/><circle cx="7" cy="-22" r="4.2" fill="' + fill + '"/>';
+  return at(x, y, o);
+}
+/* Level 2 map scenery (viewBox 360 x 600). Level 2's path is a mirror image of Level 1's. */
+function mapScenery2(k) {
+  var o = '', i, r;
+  if (k === 'road') {
+    o += '<defs><linearGradient id="m2r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset=".4" stop-color="#e5e6dc"/><stop offset="1" stop-color="#dfe3c6"/></linearGradient></defs><rect width="360" height="600" fill="url(#m2r)"/>';
+    o += '<path d="M0 104L40 58L70 82L120 18L170 78L200 54L240 88L290 28L330 74L360 52V104Z" fill="#a9a3b8"/><path d="M120 18L106 36L116 33L122 40L131 32ZM290 28L277 44L287 41L293 47L301 40Z" fill="#fff"/>';
+    o += '<g fill="#e88fb0"><circle cx="40" cy="150" r="3"/><circle cx="56" cy="160" r="3"/></g><g fill="#f2c14e"><circle cx="48" cy="140" r="3"/><circle cx="66" cy="152" r="2.6"/></g>';
+    o += '<path d="M200 244L250 198L280 216L320 188L360 212V244Z" fill="#b8b4c4" opacity=".8"/>';
+    o += '<path d="M372 300C320 312 280 332 220 330S120 318 60 340S10 372 -10 380" stroke="#9cc0d0" stroke-width="11" fill="none" stroke-linecap="round" opacity=".85"/>';
+    o += '<g fill="#fff" opacity=".8"><ellipse cx="200" cy="140" rx="26" ry="6"/><ellipse cx="330" cy="150" rx="18" ry="5"/><ellipse cx="180" cy="250" rx="20" ry="5"/></g>';
+    o += '<g fill="#8f8a80" stroke="#6b665d"><ellipse cx="322" cy="236" rx="12" ry="4"/><ellipse cx="322" cy="229" rx="9" ry="3.5"/><ellipse cx="322" cy="223" rx="6" ry="3"/></g>';
+    o += '<g transform="translate(40,300)"><path d="M-9 0L-6 -20L0 -28L6 -20L9 0Z" fill="#7fe3ff"/><path d="M8 0L11 -12L15 -15L17 -7L15 0Z" fill="#c79bff"/></g>';
+    o += '<path d="M282 384Q302 344 332 384Z" fill="#6b605a"/><path d="M292 384Q304 360 320 384Z" fill="#2a2420"/>';
+    [[30, 410], [22, 446], [40, 470], [124, 454], [140, 474], [64, 486], [160, 404], [310, 470], [330, 490], [24, 236], [40, 256], [196, 330], [330, 300], [70, 560], [320, 600]].forEach(function (p) { o += tree(p[0], p[1], 1, '#4a6a3e'); });
+    o += bramble(170, 486, .42, true);
+    o += '<path d="M0 600V548Q90 514 180 534T360 524V600Z" fill="#b7c49a"/>';
+  } else if (k === 'hood') {
+    o += '<defs><linearGradient id="m2h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebf2"/><stop offset="1" stop-color="#e3eee0"/></linearGradient></defs><rect width="360" height="600" fill="url(#m2h)"/>';
+    o += '<rect x="20" y="20" width="320" height="16" rx="3" fill="#8a9aa3"/><path d="M30 28H330" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>' + at(300, 14, planeArt(0, '#fff'), ' scale(.7)');
+    o += '<g font-family="system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#2e5a4c" opacity=".75"><text x="20" y="74">MUSEUM OF FLIGHT</text><text x="196" y="592">SEATTLE CENTER</text></g>';
+    o += '<rect x="16" y="94" width="62" height="30" fill="#c9d7de" stroke="#6b8a98" stroke-width="2"/><path d="M26 104L56 104L66 109L56 114L26 114Z" fill="#fff" stroke="#55646c"/><path d="M34 104L40 98H46L44 104ZM34 114L40 120H46L44 114Z" fill="#fff" stroke="#55646c"/>';
+    o += '<path d="M282 232V198L312 184L342 198V232Z" fill="#dff1f8" stroke="#6b8a98" stroke-width="2"/><path d="M297 191V232M312 184V232M327 191V232M282 214H342" stroke="#6b8a98" stroke-width="1"/>';
+    o += '<rect x="292" y="248" width="22" height="14" fill="#b5523a"/><path d="M289 249L303 239L317 249Z" fill="#8a3a2a"/>';
+    o += '<g fill="#8e6cc2"><path d="M30 290V272L42 269V286"/></g><g stroke="#8e6cc2" stroke-width="2.4" fill="none"><path d="M30 290V272L42 269V286"/></g><ellipse cx="27" cy="290" rx="4" ry="3" fill="#8e6cc2"/><ellipse cx="39" cy="286" rx="4" ry="3" fill="#8e6cc2"/>';
+    o += '<g stroke="#c8553d" stroke-width="2.4" fill="none"><path d="M60 316V300"/></g><ellipse cx="57" cy="316" rx="4" ry="3" fill="#c8553d"/>';
+    o += '<path d="M290 392Q286 362 306 358Q318 340 334 352Q338 370 330 392Z" fill="#c8553d"/><path d="M314 392Q312 366 332 360Q350 358 352 378Q352 388 346 392Z" fill="#8e6cc2"/><path d="M296 376Q306 368 318 374Q314 386 300 388Z" fill="#e0a43a"/>';
+    o += '<path d="M-10 470L370 418" stroke="#9aa5ad" stroke-width="4"/><g transform="translate(150,446) rotate(-7.8)"><rect width="46" height="10" rx="5" fill="#f2f2f2" stroke="#1d6b58" stroke-width="1.5"/></g>';
+    o += '<g fill="#24434b"><path d="M297 576L300 512H302L305 576Z"/><ellipse cx="301" cy="510" rx="14" ry="3.4"/><path d="M293 508H309L305 501H297Z"/><rect x="300.3" y="486" width="1.4" height="16"/></g>';
+    o += '<circle cx="60" cy="540" r="16" fill="#9cc8de" stroke="#6b8a98" stroke-width="2"/><path d="M54 540q6-12 12 0" stroke="#fff" stroke-width="2" fill="none"/>';
+    [[100, 560], [118, 572], [250, 560], [330, 300], [200, 160], [24, 200], [340, 140], [150, 330]].forEach(function (p) { o += tree(p[0], p[1], .9, '#3f7660'); });
+  } else {
+    o += '<defs><linearGradient id="m2s" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#14062e"/><stop offset="1" stop-color="#2c0a4a"/></linearGradient>' +
+      '<radialGradient id="m2n" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".25"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></radialGradient></defs>';
+    o += '<rect width="360" height="600" fill="url(#m2s)"/><ellipse cx="240" cy="300" rx="160" ry="120" fill="url(#m2n)"/>';
+    r = rnd(62); o += '<g fill="#fff">'; for (i = 0; i < 70; i++) o += '<circle cx="' + (r() * 360).toFixed(1) + '" cy="' + (r() * 600).toFixed(1) + '" r="' + (r() * 1.2 + .3).toFixed(2) + '" opacity="' + (r() * .5 + .3).toFixed(2) + '"/>'; o += '</g>';
+    o += '<circle cx="320" cy="40" r="16" fill="#ffb3f0"/><circle cx="292" cy="64" r="6" fill="#9ff7ff"/>';
+    o += '<path d="M-10 384C80 364 160 404 220 384S330 334 370 354" stroke="#3dfcff" stroke-width="10" opacity=".5" fill="none"/><path d="M214 388Q240 368 266 388" stroke="#ff4fd8" stroke-width="3" fill="none"/>';
+    o += '<rect x="250" y="540" width="84" height="10" rx="3" fill="#3a2d6a" stroke="#3dfcff"/><g transform="translate(276,528) rotate(-10)"><path d="M0 6L26 3L36 6L26 9Z" fill="#e3e8ff"/></g>';
+    o += '<g stroke-width="2"><path d="M14 486L28 466L42 486Z" fill="#3a1d5a" stroke="#ff4fd8"/><path d="M40 492L52 474L64 492Z" fill="#3a1d5a" stroke="#3dfcff"/><path d="M120 470L132 452L144 470Z" fill="#3a1d5a" stroke="#ffd27a"/></g>';
+    o += neonPlant(0, 34, 300, '#ff4fd8', true) + neonPlant(2, 56, 320, '#b6ff4a', true) + neonPlant(1, 84, 248, '#3dfcff', true);
+    o += '<ellipse cx="312" cy="236" rx="38" ry="16" fill="#0d6f7a" opacity=".85"/><ellipse cx="312" cy="236" rx="38" ry="16" fill="none" stroke="#3dfcff" stroke-width="1.5"/>';
+    o += '<path d="M46 150L49 70H51L54 150Z" fill="#3a2d6a"/><g fill="none" stroke="#3dfcff" stroke-width="2"><ellipse cx="50" cy="132" rx="12" ry="3"/><ellipse cx="50" cy="112" rx="10" ry="2.6"/><ellipse cx="50" cy="92" rx="8" ry="2.2"/></g><circle cx="50" cy="68" r="3" fill="#ff4fd8"/>';
+    o += lumo(140, 470, .8);
+  }
+  return o;
+}
+var BAT = '<g transform="scale(1.5)"><path d="M0 0Q-5 -6 -13 -4Q-9 -1 -12 3Q-6 1 0 3Q6 1 12 3Q9 -1 13 -4Q5 -6 0 0Z" fill="#0d0b12" stroke="#8a83a6" stroke-width=".6"/><circle cx="-1.6" cy="-.4" r=".9" fill="#ffd27a"/><circle cx="1.6" cy="-.4" r=".9" fill="#ffd27a"/></g>';
+function puffC(x, y, c) { return at(x, y, '<g class="mp"><circle r="4" fill="' + c + '"/><circle cx="4" cy="-3" r="3" fill="' + c + '"/><circle cx="-3" cy="-4" r="2.5" fill="' + c + '"/></g>'); }
+var LIFE = [
+  [70, 82, '', '<path d="M-14 0Q0 -10 14 0Q0 10 -14 0Z" fill="#3dfcff"/><path d="M-14 0L-22 -7V7Z" fill="#ff4fd8"/><path d="M-2 -6L4 -14L6 -5Z" fill="#ff4fd8"/><circle cx="7" cy="-1.5" r="1.6" fill="#12062a"/>'],
+  [300, 66, '', '<path d="M0 10Q-3 16 0 22" stroke="#ff9bd2" stroke-width="1.4" fill="none"/><circle r="10" fill="#ff9bd2"/><circle r="10" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/><circle cx="-3" cy="-2" r="1.4" fill="#12062a"/><circle cx="3" cy="-2" r="1.4" fill="#12062a"/><path d="M-2.5 2Q0 4 2.5 2" stroke="#12062a" stroke-width="1" fill="none"/>'],
+  [196, 130, '', '<path d="M-26 0Q-18 -10 -10 0T6 0T22 0" stroke="#b6ff4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="0" r="3.6" fill="#b6ff4a"/><circle cx="23" cy="-1" r="1" fill="#12062a"/>'],
+  [116, 142, '', '<path d="M0 -2Q-11 -14 -5 -19Q0 -11 0 -2ZM0 -2Q11 -14 5 -19Q0 -11 0 -2Z" fill="#ff6b8b"/><path d="M0 -2V-20" stroke="#ff6b8b" stroke-width="3" stroke-linecap="round"/><path d="M-12 0Q0 -6 12 0Q6 5 0 5Q-6 5 -12 0Z" fill="#ffb03d"/><circle cx="0" cy="-7" r="2.4" fill="#fff"/>'],
+  [254, 96, '', '<path d="M-16 0H-32" stroke="#3dfcff" stroke-width="2" stroke-dasharray="3 2"/><path d="M0 -10L16 0L0 10L-16 0Z" fill="#8a7dff"/><circle cx="4" cy="-3" r="1.3" fill="#fff"/><circle cx="4" cy="3" r="1.3" fill="#fff"/>'],
+  [40, 122, '', '<g fill="#ffd27a"><circle r="1.8"/><circle cx="6" cy="-3" r="1.4"/><circle cx="-6" cy="2" r="1.5"/><circle cx="3" cy="5" r="1.2"/><circle cx="-3" cy="-5" r="1.3"/><circle cx="10" cy="3" r="1.1"/><circle cx="-10" cy="-2" r="1.2"/><circle cx="8" cy="-8" r="1"/></g><circle r="14" fill="#ffd27a" opacity=".15"/>']
+];
+/* The six Level 2 scenes that build up, one piece per card (n = number of cards). */
+function sceneArt2(k, sid, n) {
+  var o = '', i, j, x, y, r, key = k + '-' + sid;
+  if (key === 'road-L2s4') { /* The Echo Cave: each card lights a crystal */
+    o += '<rect width="360" height="160" fill="#2a2636"/><path d="M24 160Q34 34 180 26Q326 34 336 160Z" fill="#15131d"/>';
+    o += '<path d="M0 0H360V12H346L341 32L335 12H302L297 26L291 12H244L237 38L231 12H152L147 28L141 12H92L86 34L80 12H42L37 24L31 12H0Z" fill="#3a3548"/>';
+    o += '<path d="M0 142Q180 128 360 142V160H0Z" fill="#3a3548"/>';
+    var CRY = [[54, 142], [104, 136], [154, 140], [206, 138], [256, 136], [306, 142]], CC = ['#7fe3ff', '#c79bff', '#8ff0b0', '#ffd27a', '#ff9bc8', '#9fb8ff'];
+    var cshape = '<path d="M-9 0L-6 -24L0 -33L6 -24L9 0Z"/><path d="M7 0L10 -15L14 -19L17 -10L15 0Z"/><path d="M-8 0L-12 -12L-16 -14L-17 -6L-15 0Z"/>';
+    r = rnd(41);
+    for (i = 0; i < n; i++) {
+      var cp = CRY[i % 6], cc = CC[i % 6];
+      o += at(cp[0], cp[1], '<g fill="#4a4560">' + cshape + '</g>');
+      o += at(cp[0], cp[1], pi(i, softGlow(0, -16, 30, cc) + '<g fill="' + cc + '">' + cshape + '</g><path d="M-3 -4L-2 -24" stroke="#fff" stroke-width="1.6" opacity=".7"/>'));
+      /* miss: the crystal flickers, and a sleepy bat flutters past */
+      o += mx('data-i="' + i + '"', at(cp[0], cp[1], '<g class="mf" fill="' + cc + '">' + cshape + '</g>') + at(-24, 52, '<g class="mgull">' + BAT + '</g>'));
+      /* finale: every crystal rings with light */
+      o += ripple(cp[0], cp[1] - 16, 16, 16, cc, i * .2);
+      for (j = 0; j < 2; j++) o += at(cp[0] + Math.round(r() * 16 - 8), cp[1] - 30, fxs('', '--dx:' + Math.round(r() * 20 - 10) + 'px;--dy:-' + (50 + Math.round(r() * 30)) + 'px;animation-delay:' + (.4 + i * .2 + j * .3).toFixed(2) + 's', '<path d="' + starP(0, 0, 3) + '" fill="' + cc + '"/>'));
+    }
+  } else if (key === 'road-L2s5') { /* The High Ridge: each sentence adds a stone to the cairn */
+    o += '<defs><linearGradient id="r25" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2246"/><stop offset="1" stop-color="#7c5a7e"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#r25)"/>' + dots(42, 22, 70);
+    /* finale: northern lights */
+    o += '<g class="fin"><path d="M0 50Q60 20 120 44T240 36T360 30" stroke="#7dffb0" stroke-width="14" opacity=".35" fill="none"/><path d="M0 64Q80 36 160 58T360 46" stroke="#b28cff" stroke-width="10" opacity=".3" fill="none"/></g>';
+    o += fxs('sway', '', '<path d="M0 40Q70 10 140 36T280 26T360 20" stroke="#7dffb0" stroke-width="8" opacity=".5" fill="none"/>');
+    o += '<path d="M0 112L40 78L70 96L112 58L150 92L200 68L244 98L290 62L330 92L360 76V160H0Z" fill="#3e3a5a"/><path d="M112 58L104 68L111 66L116 71L122 65ZM290 62L282 72L289 70L294 75L300 69Z" fill="#e8e4f4"/>';
+    o += '<path d="M0 144Q180 122 360 144V160H0Z" fill="#5d6a58"/>' + bramble(292, 142, .72, false);
+    var ST = [[48, 14], [42, 13], [36, 12], [30, 11], [24, 10], [18, 9]], SC = ['#8f8a80', '#a39d92', '#7f7a70', '#b0aa9e', '#958f84', '#a8a296'], sy = 138;
+    for (i = 0; i < n; i++) {
+      var sw = ST[i % 6][0], sh = ST[i % 6][1], cy = sy - sh / 2;
+      o += '<ellipse cx="150" cy="' + cy + '" rx="' + sw / 2 + '" ry="' + sh / 2 + '" fill="none" stroke="#c9c3b8" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>';
+      o += pi(i, '<ellipse cx="150" cy="' + cy + '" rx="' + sw / 2 + '" ry="' + sh / 2 + '" fill="' + SC[i % 6] + '" stroke="#5e594f" stroke-width="1.2"/><path d="M' + (150 - sw / 4) + ' ' + (cy - sh / 5) + 'q' + (sw / 6).toFixed(1) + ' -3 ' + (sw / 3).toFixed(1) + ' 0" stroke="#fff" stroke-width="1.4" opacity=".45" fill="none"/>');
+      /* miss: a stone wobbles on top, then tumbles off */
+      o += mx('data-i="' + i + '"', '<ellipse class="mtum" cx="150" cy="' + cy + '" rx="' + sw / 2 + '" ry="' + sh / 2 + '" fill="#c9b08a" stroke="#5e594f"/>');
+      sy -= sh - 1;
+    }
+    r = rnd(43);
+    for (i = 0; i < 10; i++) o += at(110 + Math.round(r() * 80), 80, fxs('slow', '--dx:' + Math.round(r() * 20 - 10) + 'px;--dy:-' + (50 + Math.round(r() * 20)) + 'px;animation-delay:' + (.2 + i * .25).toFixed(2) + 's', '<path d="' + starP(0, 0, 3.5) + '" fill="#e8fff0"/>'));
+  } else if (key === 'road-L2s6') { /* The Summit: each choice makes mountain flowers bloom */
+    o += '<defs><linearGradient id="r26" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f5e"/><stop offset="1" stop-color="#f0a37a"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#r26)"/>' + dots(44, 14, 50);
+    /* finale: the sun comes up */
+    o += '<g class="fin"><circle cx="230" cy="70" r="42" fill="#ffd27a" opacity=".25"/><circle cx="230" cy="70" r="20" fill="#ffd27a"/></g>';
+    var rays = ''; for (j = 0; j < 12; j++) { var an = j * Math.PI / 6; rays += '<path d="M' + (26 * Math.cos(an)).toFixed(1) + ' ' + (26 * Math.sin(an)).toFixed(1) + 'L' + (40 * Math.cos(an)).toFixed(1) + ' ' + (40 * Math.sin(an)).toFixed(1) + '" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/>'; }
+    o += at(230, 70, fxs('burst', 'animation-delay:.4s', rays));
+    o += '<path d="M0 120L50 86L90 106L140 72L190 102L240 82L280 106L330 76L360 94V160H0Z" fill="#4a4a6e"/><path d="M140 72L132 82L139 80L144 85L150 79ZM330 76L322 86L329 84L334 89L340 83Z" fill="#f4eef8"/>';
+    o += '<path d="M0 132Q180 106 360 132V160H0Z" fill="#5e7a4a"/>' + bramble(322, 132, .66, true);
+    var FL = [[40, 142], [96, 132], [152, 126], [208, 128], [262, 134]], FC2 = [['#e88fb0', '#f2c14e', '#f4f1ea'], ['#8e6cc2', '#e88fb0', '#f2c14e'], ['#f2c14e', '#f08a3c', '#f4f1ea'], ['#5b8fd0', '#f4f1ea', '#e88fb0'], ['#d94f4f', '#f2c14e', '#8e6cc2']];
+    for (i = 0; i < n; i++) {
+      var fp = FL[i % 5], fc = FC2[i % 5];
+      o += at(fp[0], fp[1], '<path d="M0 0V-10M-6 0V-7M6 0V-8" stroke="#3f5a2e" stroke-width="2" stroke-linecap="round"/>');
+      o += at(fp[0], fp[1], pi(i, '<g transform="scale(.55)">' + flower(0, -20, fc[0]) + flower(-12, -12, fc[1]) + flower(12, -14, fc[2]) + '</g>'));
+    }
+    r = rnd(45); /* finale: birds fly up into the morning */
+    for (i = 0; i < 4; i++) o += at(140 + i * 26, 96, fxs('slow', '--dx:' + Math.round(40 + r() * 40) + 'px;--dy:-' + (60 + Math.round(r() * 20)) + 'px;animation-delay:' + (.8 + i * .3).toFixed(2) + 's', '<path d="M-6 0q3-4 6 0q3-4 6 0" stroke="#3b2c1a" stroke-width="1.6" fill="none"/>'));
+  } else if (key === 'hood-L2s4') { /* The Sound Lab: each card adds an instrument under a spotlight */
+    o += '<rect width="360" height="160" fill="#1b1430"/><rect width="360" height="12" fill="#2c2448"/><path d="M0 12H360" stroke="#4a3f70" stroke-width="2"/>';
+    o += '<path d="M0 134H360V160H0Z" fill="#3a2c22"/><path d="M0 134H360" stroke="#5a4636" stroke-width="2"/>';
+    o += '<g class="fin"><rect y="128" width="360" height="8" fill="#ff7ad9" opacity=".35"/></g>';
+    var keys = ''; for (j = 0; j < 8; j++) keys += '<rect x="' + (-22 + j * 5.5) + '" y="-32" width="4.8" height="8" fill="#fff"/>';
+    var INST = [
+      '<path d="M-8 0L0 -10L8 0" stroke="#999" stroke-width="2" fill="none"/><path d="M0 -10L0 -62" stroke="#6b4a2a" stroke-width="4"/><rect x="-3" y="-68" width="6" height="8" rx="1" fill="#3a2a1a"/><circle cx="0" cy="-22" r="13" fill="#d9573b"/><circle cx="0" cy="-36" r="9" fill="#d9573b"/><circle cx="0" cy="-26" r="3.5" fill="#1b1430"/>',
+      '<path d="M-14 -6V0M14 -6V0" stroke="#999" stroke-width="2"/><rect x="-20" y="-28" width="40" height="22" rx="3" fill="#2f8fbf"/><ellipse cx="0" cy="-28" rx="20" ry="5" fill="#e8eef2"/><path d="M-6 -42L4 -31M8 -44L-2 -32" stroke="#e0c08a" stroke-width="2.4" stroke-linecap="round"/>',
+      '<path d="M-18 -22L-22 0M18 -22L22 0" stroke="#999" stroke-width="2.4"/><rect x="-24" y="-34" width="48" height="12" rx="2" fill="#222"/>' + keys,
+      '<path d="M0 0V-48M-10 0H10" stroke="#999" stroke-width="2.6"/><rect x="-4" y="-62" width="8" height="14" rx="4" fill="#ccc"/><path d="M-4 -56H4M-4 -53H4" stroke="#888"/>',
+      '<rect x="-18" y="-36" width="36" height="36" rx="3" fill="#2a2a2a" stroke="#555"/><circle cx="0" cy="-16" r="11" fill="#444"/><circle cx="0" cy="-16" r="4" fill="#666"/><rect x="-14" y="-33" width="28" height="4" fill="#e0a43a"/>',
+      '<path d="M-6 -22L-4 -4" stroke="#8a5a2a" stroke-width="3"/><ellipse cx="-6" cy="-30" rx="6" ry="8" fill="#f2c14e"/><path d="M7 -24L5 -6" stroke="#8a5a2a" stroke-width="3"/><ellipse cx="7" cy="-32" rx="6" ry="8" fill="#8e6cc2"/>'
+    ];
+    var BEAM = ['#ff7ad9', '#6fe3d6', '#ffd27a', '#9b8cff', '#ff9b6b', '#86e6ae'];
+    r = rnd(46);
+    for (i = 0; i < n; i++) {
+      x = Math.round(34 + i * (292 / Math.max(1, n - 1)));
+      o += at(x, 13, '<rect x="-6" y="0" width="12" height="9" rx="2" fill="#4a3f70"/>');
+      o += at(x, 0, pi(i, '<path d="M-5 22L-30 134H30L5 22Z" fill="' + BEAM[i % 6] + '" opacity=".2"/><circle cx="0" cy="18" r="5" fill="' + BEAM[i % 6] + '"/>' + at(0, 134, INST[i % 6])));
+      /* miss: one wobbly off-key note, and it tumbles away */
+      o += mx('data-i="' + i + '"', at(x, 96, '<g class="mtum"><path d="M0 0V-18L10 -21V-3" stroke="#ffb86b" stroke-width="2.4" fill="none"/><ellipse cx="-3" cy="0" rx="4" ry="3" fill="#ffb86b"/><ellipse cx="7" cy="-3" rx="4" ry="3" fill="#ffb86b"/></g>'));
+      /* finale: music notes float up from every instrument */
+      for (j = 0; j < 2; j++) o += at(x + Math.round(r() * 12 - 6), 96, fxs('slow', '--dx:' + Math.round(r() * 30 - 15) + 'px;--dy:-' + (70 + Math.round(r() * 20)) + 'px;animation-delay:' + (i * .2 + j * .5).toFixed(2) + 's', '<path d="M0 0V-12L7 -14V-2" stroke="' + BEAM[(i + j) % 6] + '" stroke-width="2" fill="none"/><ellipse cx="-2" cy="0" rx="3" ry="2.2" fill="' + BEAM[(i + j) % 6] + '"/><ellipse cx="5" cy="-2" rx="3" ry="2.2" fill="' + BEAM[(i + j) % 6] + '"/>'));
+    }
+  } else if (key === 'hood-L2s5') { /* The Great Gallery: each sentence brings a plane into the glass gallery */
+    o += '<defs><linearGradient id="h25" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ea"/><stop offset="1" stop-color="#e6f3f8"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#h25)"/>';
+    /* finale: a jet flies past outside, with a long white trail */
+    o += at(400, 8, fxs('fly', '--dx:-470px;--dy:6px;animation-delay:.3s', '<path d="M24 0H120" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>' + planeArt(0, '#ffffff')));
+    o += '<path d="M10 150V50L180 14L350 50V150" fill="#dff1f8" fill-opacity=".55" stroke="#6b8a98" stroke-width="2.5"/>';
+    for (j = 1; j < 10; j++) { x = 10 + j * 34; y = 14 + 36 * Math.abs(x - 180) / 170; o += '<path d="M' + x + ' ' + y.toFixed(1) + 'V150" stroke="#6b8a98" stroke-width="1" opacity=".6"/>'; }
+    o += '<path d="M10 88H350M10 120H350" stroke="#6b8a98" stroke-width="1" opacity=".6"/><rect y="146" width="360" height="14" fill="#8a9aa3"/>';
+    o += '<g class="fin"><path d="M60 40L120 26" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/></g>';
+    var PL = [[74, 74, 0, '#c8553d'], [176, 50, 1, '#f2f2f2'], [282, 74, 2, '#f2c14e'], [112, 116, 1, '#2f8fbf'], [234, 112, 0, '#e3e8ff'], [318, 120, 2, '#86c06a']];
+    for (i = 0; i < n; i++) {
+      var pp = PL[i % 6];
+      o += pi(i, at(pp[0], pp[1], planeArt(pp[2], pp[3]), ' rotate(' + (i % 2 ? 6 : -6) + ')'));
+      /* miss: a paper airplane does a loop and floats away */
+      o += mx('data-i="' + i + '"', at(-24, 60 + (i % 3) * 20, '<g class="mgull"><path d="M-10 0L12 -4L-4 4Z" fill="#fff" stroke="#8a9aa3"/><path d="M-4 4L-2 0" stroke="#8a9aa3"/></g>'));
+    }
+  } else if (key === 'hood-L2s6') { /* The Space Gallery: each choice adds a part to a model rocket */
+    o += '<defs><linearGradient id="h26" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14203f"/><stop offset="1" stop-color="#2a3a6a"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#h26)"/>' + dots(47, 30, 130);
+    o += '<circle cx="300" cy="40" r="18" fill="#c9cfee" opacity=".8"/><circle cx="294" cy="36" r="4" fill="#a9b0d6"/><circle cx="306" cy="46" r="3" fill="#a9b0d6"/>';
+    o += '<rect y="146" width="360" height="14" fill="#3a4660"/><path d="M130 146V60M130 70H150M130 100H150M130 130H150" stroke="#7a86a8" stroke-width="3"/>';
+    o += '<path d="M168 136L156 144V128L168 116ZM192 136L204 144V128L192 116ZM168 56Q170 32 180 22Q190 32 192 56ZM168 56H192V136H168Z" fill="none" stroke="#9aa5c8" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/>';
+    var PARTS = [
+      '<path d="M168 134L156 144V128L168 116Z" fill="#c8553d"/><path d="M192 134L204 144V128L192 116Z" fill="#c8553d"/><path d="M172 136H188L186 144H174Z" fill="#666"/>',
+      '<rect x="168" y="104" width="24" height="32" fill="#e8eef2" stroke="#9aa5ad"/>',
+      '<rect x="168" y="76" width="24" height="28" fill="#e8eef2" stroke="#9aa5ad"/><circle cx="180" cy="90" r="6" fill="#6fe3d6" stroke="#2f8fbf" stroke-width="2"/>',
+      '<rect x="168" y="56" width="24" height="20" fill="#e8eef2" stroke="#9aa5ad"/><rect x="168" y="62" width="24" height="6" fill="#2f8fbf"/>',
+      '<path d="M168 56Q170 32 180 22Q190 32 192 56Z" fill="#c8553d"/>'
+    ];
+    o += '<g class="lift"><g class="fin"><path class="flick" d="M173 144Q180 172 187 144Z" fill="#ffb86b"/><path d="M176 144Q180 158 184 144Z" fill="#fff3c4"/></g>';
+    for (i = 0; i < n; i++) o += pi(i, PARTS[i % 5]);
+    o += '</g><rect x="150" y="144" width="60" height="4" fill="#666"/>';
+    r = rnd(48); /* finale: clouds of smoke at lift-off */
+    for (i = 0; i < 10; i++) o += at(180, 146, fxs('', '--dx:' + Math.round((i % 2 ? 1 : -1) * (20 + r() * 40)) + 'px;--dy:-' + Math.round(4 + r() * 14) + 'px;animation-delay:' + (.6 + r() * .6).toFixed(2) + 's', '<circle r="' + Math.round(5 + r() * 5) + '" fill="#d8dce8" opacity=".8"/>'));
+  } else if (key === 'star-L2s4') { /* The Neon Forest: each card makes a plant glow */
+    o += '<defs><linearGradient id="s24" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12062a"/><stop offset="1" stop-color="#3a0d5c"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#s24)"/>' + dots(51, 40, 90);
+    o += '<path d="M0 140Q180 126 360 140V160H0Z" fill="#0d0620"/><path d="M0 140Q180 126 360 140" stroke="#3dfcff" stroke-width="1.5" opacity=".5" fill="none"/>';
+    var NC = ['#ff4fd8', '#3dfcff', '#b6ff4a', '#ffb03d', '#8a7dff', '#ff6b8b'];
+    r = rnd(52);
+    for (i = 0; i < n; i++) {
+      x = Math.round(34 + i * (292 / Math.max(1, n - 1))); y = 140 - (i % 2) * 4;
+      o += neonPlant(i % 3, x, y, NC[i % 6], false) + pi(i, neonPlant(i % 3, x, y, NC[i % 6], true));
+      /* miss: a puffball plant sneezes a cloud of sparkles */
+      o += mx('data-i="' + i + '"', puffC(x, y - 34, '#ff9bd2') + puffC(x + 6, y - 40, '#fff36b'));
+      o += ripple(x, y - 24, 16, 16, NC[i % 6], i * .2);
+      for (j = 0; j < 2; j++) o += at(x + Math.round(r() * 14 - 7), y - 40, fxs('slow', '--dx:' + Math.round(r() * 24 - 12) + 'px;--dy:-' + (50 + Math.round(r() * 30)) + 'px;animation-delay:' + (.3 + i * .2 + j * .4).toFixed(2) + 's', '<circle r="2" fill="' + NC[(i + j + 1) % 6] + '"/>'));
+    }
+  } else if (key === 'star-L2s5') { /* The Crystal Lagoon: each sentence brings a new lifeform up to say hi */
+    o += '<defs><linearGradient id="s25" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d8a95"/><stop offset="1" stop-color="#06283a"/></linearGradient></defs>';
+    o += '<rect width="360" height="50" fill="#2a0f4a"/>' + dots(54, 12, 40) + '<path d="M0 50L10 18L18 50ZM20 50L28 30L34 50ZM326 50L338 14L350 50ZM344 50L352 32L360 50Z" fill="#8a7dff" opacity=".85"/>';
+    o += '<rect y="46" width="360" height="114" fill="url(#s25)"/><path d="M20 66h30M92 100h40M224 124h50M300 94h30M150 150h40" stroke="#7df9ff" stroke-width="2" stroke-linecap="round" opacity=".5"/>';
+    o += '<g class="fin" fill="#fff36b" opacity=".85"><path d="' + starP(140, 70, 4) + '"/><path d="' + starP(290, 116, 5) + '"/><path d="' + starP(60, 146, 4) + '"/></g>';
+    for (i = 0; i < n; i++) {
+      var lf = LIFE[i % 6];
+      o += at(lf[0], lf[1], pi(i, lf[3]), lf[2]);
+      /* miss: just a ripple and a few bubbles */
+      o += mx('data-i="' + i + '"', at(lf[0], lf[1] + 8, '<ellipse class="mrip" rx="14" ry="4" fill="none" stroke="#7df9ff" stroke-width="2"/>') + puffC(lf[0], lf[1] - 6, '#bff8ff'));
+    }
+    /* finale: a glimmerfin leaps out of the water */
+    o += ripple(142, 106, 16, 4, '#7df9ff', .2) + at(140, 98, fxs('jump', 'animation-delay:.2s', LIFE[0][3])) + ripple(236, 122, 18, 5, '#7df9ff', 2.3);
+  } else if (key === 'star-L2s6') { /* The Sky Spire: each choice lights a ring of the spire */
+    o += '<defs><linearGradient id="s26" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0624"/><stop offset="1" stop-color="#3a1060"/></linearGradient><linearGradient id="s26b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3dfcff" stop-opacity=".9"/><stop offset="1" stop-color="#3dfcff" stop-opacity="0"/></linearGradient></defs>';
+    o += '<rect width="360" height="160" fill="url(#s26)"/>' + dots(53, 50, 140);
+    o += '<g class="fin"><rect x="176" y="0" width="8" height="30" fill="url(#s26b)"/><circle cx="180" cy="26" r="14" fill="#3dfcff" opacity=".35"/></g>';
+    o += '<path d="M0 160V132H20V120H40V138H70V114L84 102L98 114V142H130V126H150V160Z" fill="#160c33"/><path d="M360 160V130H336V118H314V138H286V112L272 100L258 112V142H226V124H208V160Z" fill="#160c33"/>';
+    o += '<g fill="#ff4fd8" opacity=".8"><rect x="80" y="118" width="4" height="4"/><rect x="88" y="126" width="4" height="4"/><rect x="268" y="116" width="4" height="4"/><rect x="276" y="128" width="4" height="4"/></g>';
+    o += '<path d="M174 152L178 26H182L186 152Z" fill="#2a1d55"/><path d="M164 152H196L190 142H170Z" fill="#2a1d55"/><rect y="152" width="360" height="8" fill="#0d0620"/>';
+    var RY = [134, 112, 90, 68, 46], RX = [22, 19, 16, 13, 10], RC = ['#3dfcff', '#ff4fd8', '#b6ff4a', '#ffb03d', '#8a7dff'];
+    for (i = 0; i < n; i++) {
+      var ry = RY[i % 5], rx = RX[i % 5];
+      o += '<ellipse cx="180" cy="' + ry + '" rx="' + rx + '" ry="4" fill="none" stroke="#4a3a7a" stroke-width="2.5"/>';
+      o += pi(i, '<ellipse cx="180" cy="' + ry + '" rx="' + rx + '" ry="4" fill="none" stroke="' + RC[i % 5] + '" stroke-width="7" opacity=".3"/><ellipse cx="180" cy="' + ry + '" rx="' + rx + '" ry="4" fill="none" stroke="' + RC[i % 5] + '" stroke-width="3"/>');
+    }
+    /* finale: the signal pulses out, and shooting stars answer */
+    for (i = 0; i < 3; i++) o += ripple(180, 26, 14, 14, '#3dfcff', i * .5);
+    o += shooter(320, 18, .6) + shooter(110, 14, 1.3) + shooter(360, 70, 2);
+  }
+  return o;
 }
 
 /* ============================================================
@@ -1000,23 +1488,168 @@ var COURSE = {
     '<b>Task Delegation:</b> Share the work so you and AI each do what you do best.',
     '<b>Three ways to work with AI:</b> one task, create together, or AI works on its own.'
   ],
-  next: { title: 'Level 2: Description', text: 'Learn how to tell AI clearly what you want. Coming soon.' }
+  next: { title: 'Level 2: Description', text: 'Learn how to tell AI clearly what you want.' }
+};
+
+/* ============================================================
+   COURSE: Level 2, Description
+   From the course: Description has three parts. Product (what you want made: output, format,
+   audience, style), Process (how AI should go about it), and Performance (how AI should act
+   while you work together). AI is a partner to talk with, not a vending machine.
+   ============================================================ */
+var COURSE2 = {
+  title: 'Description',
+  stops: [
+    { id: 'L2s1', topic: 'Meet Description', type: 'match',
+      learn: 'Description means telling AI clearly what you want. It has three parts:',
+      three: [['product', 'What to make'], ['process', 'How to work'], ['perf', 'How to act']],
+      prompt: 'Match each part of Description to what it means.',
+      skillWord: 'part',
+      pairs: [
+        ['Product', 'Say what you want made: what kind, who it is for, and what style.'],
+        ['Process', 'Say how AI should go about the work, step by step.'],
+        ['Performance', 'Say how AI should act while you work together.']
+      ],
+      after: 'AI is a partner you talk with, not a vending machine. The clearer you are, the better it can help.',
+      real: 'When you ask a friend for help, you explain what you need. Do the same with AI: what to make, how to work, and how to act with you.'
+    },
+    { id: 'L2s2', topic: 'Product', type: 'gather',
+      prompt: 'What should {helper} know about the {doc}? Find the 4 most helpful details and put them in your {bag}.',
+      cards: [
+        { t: 'Who it is for: {readers}', ok: true, fb: 'Yes! Knowing the readers changes the words AI picks.' },
+        { t: 'What kind: {kind}', ok: true, fb: 'Yes! Say what kind of thing you want made.' },
+        { t: 'How long: {length}', ok: true, fb: 'Yes! Say how long it should be.' },
+        { t: 'What style: {style}', ok: true, fb: 'Yes! Style is how it sounds.' },
+        { t: 'Use lots of big, fancy words', fb: 'Big words make it harder to read. Plain words work for more people.' },
+        { t: "{Helper}'s favorite color", fb: "Fun to know, but it doesn't help the {doc}." }
+      ],
+      cmp: ['Without details', 'With details'],
+      doneMsg: 'Now {helper} has the details. Look at the difference.',
+      key: '<b>Product</b> means: say what you want made. Who is it for? What kind? How long? What style?',
+      real: "Before you ask AI for something, add the details: who it's for, what kind of thing, how long, and what style."
+    },
+    { id: 'L2s3', topic: 'Process', type: 'order',
+      prompt: 'How should {helper} work on the {doc}? Put the steps in order.',
+      steps: [
+        { t: 'Ask me a few questions first.', yes: 'Yes! Questions first help {helper} understand the job.' },
+        { t: 'Give me a short list of ideas.', yes: 'Yes! Ideas come next. You can pick the best ones.', early: 'Not yet. Ideas work better after {helper} understands the job.' },
+        { t: 'Write a first draft.', yes: 'Yes! Now {helper} can write a draft.', early: 'Not yet. A draft works better after the questions and ideas.' },
+        { t: 'Ask me what to change.', yes: 'Yes! Then you make it better together.', early: "That comes at the end, after there's a draft to look at." }
+      ],
+      done: 'Great order! {Helper} will go step by step.',
+      key: '<b>Process</b> means: tell AI how to go about the work. Big jobs go better in small steps.',
+      real: 'You can tell AI: "First, ask me questions. Then give me a few ideas. Then write a draft." You don\'t have to take its first try.'
+    },
+    { id: 'L2s4', topic: 'Performance', type: 'deal',
+      prompt: 'How should AI act for each job? Pick one for each card.',
+      noun: 'Job',
+      buckets: [
+        { id: 'short', label: 'Short and quick', gloss: 'Just the answer' },
+        { id: 'detail', label: 'Step by step', gloss: 'Patient and detailed' },
+        { id: 'honest', label: 'Honest coach', gloss: 'Points out problems' }
+      ],
+      items: [
+        { t: 'You need a quick answer: How many cups are in a quart?', best: ['short'],
+          fb: { short: "Yes! You just need the answer. (It's 4 cups.)", detail: 'You could, but you just need one answer. Short is faster.', honest: "There's nothing to fix here. You just need a quick answer." } },
+        { t: "You're using a new phone app for the first time.", best: ['detail'],
+          fb: { short: 'Short answers might skip a step you need.', detail: 'Yes! Step by step helps when something is new.', honest: "You're not asking for feedback yet. You need clear steps." } },
+        { t: 'You wrote a speech for a big day, and you want it to be better.', best: ['honest'], ok: ['detail'],
+          fb: { short: "Short answers won't tell you how to make it better.", detail: 'That works. But an honest coach will point out what to fix.', honest: "Yes! Ask AI to tell you honestly what's weak. That's how it gets better." } },
+        { t: 'You need a shopping list from a recipe.', best: ['short'], ok: ['detail'],
+          fb: { short: 'Yes! A short list is all you need.', detail: 'That works, but a short list is easier to use in the store.', honest: "There's nothing to fix here. You just need a list." } },
+        { t: "You're learning how to fix a flat bike tire.", best: ['detail'],
+          fb: { short: 'Short answers might skip something important.', detail: 'Yes! Take it one step at a time.', honest: "You're learning something new. Clear steps help more than feedback right now." } },
+        { t: 'You have an idea for a new club, and you want to know what might go wrong.', best: ['honest'],
+          fb: { short: 'A quick answer might miss the problems you want to find.', detail: "Details are nice, but you asked what might go wrong. That's a job for an honest coach.", honest: 'Yes! Ask AI to push back and find the weak spots.' } }
+      ],
+      key: '<b>Performance</b> means: tell AI how to act. Short or detailed? Gentle or honest? You choose.',
+      real: 'You can say things like "Keep it short," "Explain it step by step," or "Be honest. Tell me what could be better."'
+    },
+    { id: 'L2s5', topic: 'All three together', type: 'deal',
+      prompt: 'Here is a full request. Is each sentence Product, Process, or Performance?',
+      noun: 'Sentence',
+      buckets: [
+        { id: 'product', label: 'Product', gloss: 'What to make' },
+        { id: 'process', label: 'Process', gloss: 'How to work' },
+        { id: 'perf', label: 'Performance', gloss: 'How to act' }
+      ],
+      items: [
+        { t: 'Make a one-page {doc} for {readers}.', best: ['product'],
+          fb: { product: 'Yes! It says what to make and who it is for.', process: 'This says what to make, not the steps to follow.', perf: 'This is about the {doc} itself, not how AI acts with you.' } },
+        { t: 'First, ask me three questions.', best: ['process'],
+          fb: { product: "This doesn't describe the {doc}. It's a step in how AI works.", process: 'Yes! It tells AI what to do first.', perf: "Close! But it's a step in the work. That's Process." } },
+        { t: 'Use a warm, friendly style.', best: ['product'],
+          fb: { product: 'Yes! The style of the {doc} is part of the Product.', process: "This isn't a step. It's how the {doc} should sound.", perf: "Tricky! This is about how the {doc} sounds. That's Product. Performance is how AI acts with you." } },
+        { t: 'Start with a list of ideas. Then write the draft.', best: ['process'],
+          fb: { product: "This doesn't describe the {doc}. It's the order of the work.", process: 'Yes! It tells AI the steps, in order.', perf: 'This is about the steps, not how AI acts with you.' } },
+        { t: 'Keep your replies short.', best: ['perf'],
+          fb: { product: 'Tricky! This is about how AI talks with you, not the {doc}.', process: "This isn't a step in the work. It's how AI should talk with you.", perf: 'Yes! It tells AI how to act with you.' } },
+        { t: "If my plan won't work, tell me honestly.", best: ['perf'],
+          fb: { product: "This isn't about the {doc}. It's about how AI works with you.", process: "Close! But it's about how AI acts, not the steps. That's Performance.", perf: 'Yes! You asked AI to be honest with you.' } }
+      ],
+      key: 'A clear request has all three: <b>Product</b> (what to make), <b>Process</b> (how to work), and <b>Performance</b> (how to act).',
+      real: "You don't need all three every time. For a big job, all three help AI give you what you need."
+    },
+    { id: 'L2s6', topic: 'Describe a real task', type: 'build',
+      prompt: 'Pick a task from your own life.',
+      prompt2: "Now describe it. Pick one answer for each question. There are no wrong answers. It's your request.",
+      /* The same four everyday tasks as Level 1. "who" and "what" fit each task; [button text, words for the message]. */
+      tasks: [
+        { label: 'Send an important message', hint: 'Email, text, chat, or letter', task: 'send an important message',
+          who: [['Someone at work or school', 'someone at work or school'], ['A friend or family member', 'a friend or family member'], ['A group of people', 'a group of people']],
+          what: [['An email', 'a short email'], ['A text message', 'a text message'], ['A card or letter', 'a card or letter']] },
+        { label: 'Plan a get-together', hint: 'Event, family dinner, or celebration', task: 'plan a get-together with people I care about',
+          who: [['My family', 'my family'], ['My friends', 'my friends'], ['My neighbors', 'my neighbors']],
+          what: [['An invitation', 'an invitation'], ['A to-do list', 'a to-do list'], ['A food plan', 'a simple food plan']] },
+        { label: 'Plan a meeting', hint: 'For work, a club, or your community', task: 'plan a meeting',
+          who: [['People I work with', 'the people I work with'], ['My club or team', 'my club or team'], ['My community', 'people in my community']],
+          what: [['An agenda', 'an agenda'], ['An invitation', 'an invitation'], ['Questions to talk about', 'a list of questions to talk about']] },
+        { label: 'Learn something new', hint: 'A hobby, a skill, or a school topic', task: 'learn something new',
+          who: [['Just me', 'me'], ['Me and a friend', 'me and a friend'], ['My family', 'my family']],
+          what: [['A simple explanation', 'a simple explanation'], ['A practice plan', 'a one-week practice plan'], ['A quiz to test myself', 'a short quiz']] }
+      ],
+      own: { who: [['Just me', 'me'], ['People I know', 'people I know'], ['A group', 'a group of people']],
+             what: [['A simple plan', 'a simple plan'], ['A list of ideas', 'a list of ideas'], ['A first draft', 'a first draft']] },
+      /* Five questions (the scene has five spots). part = which part of Description it belongs to. */
+      questions: [
+        { part: 'Product', q: 'Who is it for?', key: 'who' },
+        { part: 'Product', q: 'What should AI make?', key: 'what' },
+        { part: 'Product', q: 'What style?', opts: [['Warm and friendly', 'Make it warm and friendly.'], ['Polite and formal', 'Make it polite and formal.'], ['Fun and playful', 'Make it fun and playful.']] },
+        { part: 'Process', q: 'How should AI work?', opts: [['Ask me questions first', 'Before you start, ask me a few questions.'], ['Give me three ideas first', 'First, give me three ideas to choose from.'], ['Start with an outline', 'Start with a short outline. Then write it.']] },
+        { part: 'Performance', q: 'How should AI act with you?', opts: [['Keep it short', 'Keep your replies short.'], ['Explain step by step', 'Explain your ideas step by step.'], ['Be an honest coach', 'Be honest. Tell me what could be better.']] }
+      ],
+      key: 'You described it! <b>Product</b>, <b>Process</b>, and <b>Performance</b> together make a clear request.'
+    }
+  ],
+  learned: [
+    '<b>Product:</b> Say what you want made: who it is for, what kind, how long, and what style.',
+    '<b>Process:</b> Say how AI should go about the work, step by step.',
+    '<b>Performance:</b> Say how AI should act: short or detailed, gentle or honest.',
+    "<b>Talk back and forth:</b> AI is a partner, not a vending machine. Look at what it gives you, and ask for changes."
+  ],
+  next: { title: 'Level 3: Discernment', text: 'Learn how to check what AI gives you. Coming soon.' }
 };
 
 /* ============================================================
    3. ENGINE
    ============================================================ */
-var STOPS = COURSE.stops, N = STOPS.length;
-/* The four levels (the four D's). Raise LEVELS_READY as each level is built. */
-var LEVELS = ['Delegation', 'Description', 'Discernment', 'Diligence'], LEVELS_READY = 1;
+/* The four levels (the four D's). Each built level is a COURSE in COURSES;
+   LEVELS_READY counts them, so the home notice updates itself. */
+var COURSES = [COURSE, COURSE2];
+var LEVELS = ['Delegation', 'Description', 'Discernment', 'Diligence'], LEVELS_READY = COURSES.length;
+/* The level being played. STOPS and N always belong to it. */
+var LEVEL = 1, LVL = COURSES[0], STOPS = LVL.stops, N = STOPS.length;
 var STORE = 'aif-journey-proto-v2';
-var state = { theme: null, done: {}, avatar: 0, fs: 'm', motion: null, speak: true, sound: false };
+/* av = where the walking token stands on each level's map. level = the level being played. */
+var state = { theme: null, done: {}, av: {}, level: 1, fs: 'm', motion: null, speak: true, sound: false };
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (saved && typeof saved === 'object') {
     if (THEMES[saved.theme]) state.theme = saved.theme;
     if (saved.done && typeof saved.done === 'object') state.done = saved.done;
-    if (typeof saved.avatar === 'number') state.avatar = saved.avatar;
+    if (typeof saved.avatar === 'number') state.av[1] = saved.avatar;   /* saved before levels existed (v0.6) */
+    if (saved.av && typeof saved.av === 'object') state.av = saved.av;
+    if (typeof saved.level === 'number') state.level = saved.level;
     if (['m', 'l', 'xl'].indexOf(saved.fs) > -1) state.fs = saved.fs;
     if (saved.motion === 'on' || saved.motion === 'off') state.motion = saved.motion;
     if (saved.speak === false) state.speak = false;
@@ -1024,6 +1657,11 @@ try {
   }
 } catch (e) {}
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+function levelDone(l) { return COURSES[l - 1].stops.every(function (s) { return !!state.done[s.id]; }); }
+/* A level opens when the one before it is done. Any open level can be replayed. */
+function levelOpen(l) { return l >= 1 && l <= COURSES.length && (l === 1 || levelDone(l - 1)); }
+function setLevel(l) { if (!levelOpen(l)) l = 1; LEVEL = l; LVL = COURSES[l - 1]; STOPS = LVL.stops; N = STOPS.length; state.level = l; }
+setLevel(state.level);
 
 var app = document.getElementById('app'), sr = document.getElementById('sr');
 var canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -1032,10 +1670,13 @@ var returnTo = null;   // where to go back to after changing worlds
 var justEarned = null;
 
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function tp(s) { var v = THEMES[state.theme].vocab; return String(s).replace(/\{(\w+)\}/g, function (m, k) { return v[k] !== undefined ? v[k] : m; }); }
+/* {words} in the course text come from the world's vocab, and the level can add its own */
+function tp(s) { var v = Object.assign({}, T().vocab, LV().vocab || {}); return String(s).replace(/\{(\w+)\}/g, function (m, k) { return v[k] !== undefined ? v[k] : m; }); }
 function t(s) { return esc(tp(s)); }
 function strip(html) { var d = document.createElement('div'); d.innerHTML = html; return d.textContent; }
 function T() { return THEMES[state.theme]; }
+/* The world's text for the level being played (Level 1 lives at the top of each world) */
+function LV() { var W = T(); return LEVEL === 1 ? W : W['L' + LEVEL]; }
 function doneCount() { return STOPS.filter(function (s) { return state.done[s.id]; }).length; }
 function isOpen(i) { return i === 0 || !!state.done[STOPS[i - 1].id] || !!state.done[STOPS[i].id]; }
 function nextIndex() { for (var i = 0; i < N; i++) if (!state.done[STOPS[i].id]) return i; return -1; }
@@ -1194,7 +1835,7 @@ function renderSettings() {
     '<fieldset><legend>Motion</legend><div class="choices">' + ch('motion', 'on', 'On', motionOn) + ch('motion', 'off', 'Off', !motionOn) + '</div></fieldset>' +
     '<fieldset><legend>Sound effects</legend><div class="choices">' + ch('sound', 'on', 'On', state.sound) + ch('sound', 'off', 'Off', !state.sound) + '</div></fieldset>' +
     (canSpeak ? '<fieldset><legend>Read-aloud buttons</legend><div class="choices">' + ch('speak', 'on', 'Show', state.speak) + ch('speak', 'off', 'Hide', !state.speak) + '</div></fieldset>' : '') +
-    (doneCount() ? '<div class="actions"><button type="button" class="linkbtn" data-act="reset">Start over</button></div>' : '') +
+    (Object.keys(state.done).length ? '<div class="actions"><button type="button" class="linkbtn" data-act="reset">Start over</button></div>' : '') +
     '<button type="button" class="btn small" data-act="close">Close</button>';
 }
 function openSettings(open) {
@@ -1212,7 +1853,7 @@ setPanel.addEventListener('click', function (e) {
   else if (b.dataset.act === 'close') { openSettings(false); setBtn.focus(); return; }
   else if (b.dataset.act === 'reset') {
     if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to erase your progress'; setTimeout(function () { resetArmed = false; if (b.isConnected) b.textContent = 'Start over'; }, 4000); return; }
-    resetArmed = false; state.done = {}; state.avatar = 0; save(); openSettings(false); go({ name: state.theme ? 'map' : 'home' }); return;
+    resetArmed = false; state.done = {}; state.av = {}; setLevel(1); save(); openSettings(false); go({ name: state.theme ? 'map' : 'home' }); return;
   } else return;
   save(); applySettings();
   var key = Object.keys(b.dataset)[0], val = b.dataset[key];
@@ -1315,9 +1956,11 @@ function celebrate(size, el) {
 }
 
 /* ---------- picture tiles (the six pieces) ---------- */
+/* Each level has its own picture: Level 1 uses the world's home-screen art */
+function pictureSvg(k) { return LEVEL === 2 ? picture2Svg(k) : sceneSvg(k); }
 function tile(k, idx, shown, cls, style) {
   var col = idx % 3, row = Math.floor(idx / 3);
-  return '<div class="tile' + (cls || '') + '"' + (style ? ' style="' + style + '"' : '') + '><div class="ta" style="left:-' + (col * 100) + '%;top:-' + (row * 100) + '%">' + sceneSvg(k) + '</div>' +
+  return '<div class="tile' + (cls || '') + '"' + (style ? ' style="' + style + '"' : '') + '><div class="ta" style="left:-' + (col * 100) + '%;top:-' + (row * 100) + '%">' + pictureSvg(k) + '</div>' +
     (shown ? '' : '<div class="q">?</div>') + '</div>';
 }
 function picture(k, opts) {
@@ -1357,7 +2000,7 @@ function renderHome() {
       '<span class="btn">' + (state.theme === k ? 'Keep playing' : 'Choose') + '</span></span></button></div>';
   }).join('');
   app.innerHTML = '<div class="wrap">' +
-    '<section class="hero"><p class="eyebrow">Free · About 15 minutes · No sign-up</p>' +
+    '<section class="hero"><p class="eyebrow">Free · About 15 minutes a level · No sign-up</p>' +
     (returnTo ? '<h1>Choose your path</h1><p class="lead">Pick any world. You will go right back to where you were. Your progress stays with you.</p>'
       : '<h1 class="title">You <span class="amp">&amp;</span> AI</h1><p class="tagline">A game about working well with AI</p>' +
         '<p class="lead">Choose your path. There are three worlds, and the lessons are the same in every one. You can change worlds at any time.</p>' +
@@ -1370,17 +2013,32 @@ function renderHome() {
 }
 
 /* ---------- Map ---------- */
-var PTS = [[60, 560], [170, 505], [285, 430], [120, 365], [250, 285], [105, 205], [230, 125], [150, 45]];
+/* Level 1's path. Even-numbered levels walk its mirror image, so each map feels new. */
+var PTS1 = [[60, 560], [170, 505], [285, 430], [120, 365], [250, 285], [105, 205], [230, 125], [150, 45]];
+var PTS = PTS1;
+function levelPts(l) { return l % 2 === 0 ? PTS1.map(function (p) { return [360 - p[0], p[1]]; }) : PTS1; }
 function segPath(i) {
   var p = function (j) { return PTS[Math.max(0, Math.min(PTS.length - 1, j))]; };
   var p0 = p(i - 1), p1 = p(i), p2 = p(i + 1), p3 = p(i + 2);
   var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
   return 'M' + p1.join(' ') + 'C' + c1.map(Math.round).join(' ') + ' ' + c2.map(Math.round).join(' ') + ' ' + p2.join(' ');
 }
+function labelPos(pt) { var left = pt[0] / 3.6; return pt[0] > 180 ? 'right:calc(' + (100 - left) + '% + 28px)' : 'left:calc(' + left + '% + 28px)'; }
+/* Level buttons above the map */
+function levelTabs() {
+  return '<nav aria-label="Levels"><ul class="lvtabs">' + LEVELS.map(function (name, j) {
+    var l = j + 1, ready = l <= COURSES.length, open = ready && levelOpen(l), done = ready && levelDone(l);
+    var text = !ready ? 'Level ' + l + ' · Soon' : !open ? '🔒 Level ' + l : 'Level ' + l + (done ? ' ✓' : '');
+    var status = !ready ? 'coming soon' : !open ? 'opens after Level ' + (l - 1) : done ? 'done' : 'open';
+    return '<li><button type="button" data-level="' + l + '"' + (open ? '' : ' disabled') + (l === LEVEL ? ' aria-current="true"' : '') +
+      ' aria-label="Level ' + l + ': ' + name + ', ' + status + '">' + text + '</button></li>';
+  }).join('') + '</ul></nav>';
+}
 function renderMap() {
-  var W = T(), n = doneCount(), nx = nextIndex();
+  var W = T(), V = LV(), n = doneCount(), nx = nextIndex();
+  PTS = levelPts(LEVEL);
   var target = nx === -1 ? N : nx + 1;
-  var from = Math.min(state.avatar, target);
+  var from = Math.min(state.av[LEVEL] || 0, target);
   var segs = '';
   for (var i = 0; i < PTS.length - 1; i++) segs += '<path class="seg' + (i < from ? ' walked' : '') + '" id="seg' + i + '" d="' + segPath(i) + '"/>';
   var mk = '<button type="button" class="mk start" style="left:' + (PTS[0][0] / 3.6) + '%;top:' + (PTS[0][1] / 6) + '%" disabled aria-label="Start">⚑</button>';
@@ -1388,25 +2046,29 @@ function renderMap() {
     var pt = PTS[i + 1], done = !!state.done[s.id], open = isOpen(i), cur = i === nx;
     var cls = done ? 'done' : cur ? 'current' : '';
     var status = done ? 'done' : cur ? 'play now' : 'locked';
-    var left = pt[0] / 3.6, top = pt[1] / 6, side = pt[0] > 180;
+    var left = pt[0] / 3.6, top = pt[1] / 6;
     mk += '<button type="button" class="mk ' + cls + '" style="left:' + left + '%;top:' + top + '%" data-stop="' + i + '"' + (open ? '' : ' disabled') +
-      ' aria-label="Part ' + (i + 1) + ': ' + esc(W.stops[s.id].place) + ', ' + status + '">' + (done ? '✓' : open ? (i + 1) : '🔒') + '</button>';
-    mk += '<span class="mkl' + (open ? '' : ' locked') + '" aria-hidden="true"' + (open ? ' data-stop="' + i + '"' : '') + ' style="top:' + top + '%;' +
-      (side ? 'right:calc(' + (100 - left) + '% + 28px)' : 'left:calc(' + left + '% + 28px)') + '">' + esc(W.stops[s.id].place) + '</span>';
+      ' aria-label="Part ' + (i + 1) + ': ' + esc(V.stops[s.id].place) + ', ' + status + '">' + (done ? '✓' : open ? (i + 1) : '🔒') + '</button>';
+    mk += '<span class="mkl' + (open ? '' : ' locked') + '" aria-hidden="true"' + (open ? ' data-stop="' + i + '"' : '') + ' style="top:' + top + '%;' + labelPos(pt) + '">' + esc(V.stops[s.id].place) + '</span>';
   });
-  var L = PTS[PTS.length - 1];
-  mk += '<button type="button" class="mk" style="left:' + (L[0] / 3.6) + '%;top:' + (L[1] / 6) + '%" disabled aria-label="Level 2, coming soon">🔒</button>' +
-    '<span class="mkl locked" aria-hidden="true" style="top:' + (L[1] / 6) + '%;left:calc(' + (L[0] / 3.6) + '% + 28px)">Level 2 · Coming soon</span>';
+  /* The end of the path leads to the next level */
+  var L = PTS[PTS.length - 1], nl = LEVEL + 1, lpos = 'left:' + (L[0] / 3.6) + '%;top:' + (L[1] / 6) + '%';
+  if (nl <= LEVELS.length) {
+    if (levelOpen(nl)) mk += '<button type="button" class="mk next" style="' + lpos + '" data-level="' + nl + '" aria-label="Go to Level ' + nl + ': ' + LEVELS[nl - 1] + '">Level ' + nl + ' →</button>';
+    else mk += '<button type="button" class="mk" style="' + lpos + '" disabled aria-label="Level ' + nl + ', ' + (nl <= COURSES.length ? 'opens when you finish this level' : 'coming soon') + '">🔒</button>' +
+      '<span class="mkl locked" aria-hidden="true" style="top:' + (L[1] / 6) + '%;' + labelPos(L) + '">Level ' + nl + ' · ' + (nl <= COURSES.length ? 'Finish this level first' : 'Coming soon') + '</span>';
+  }
   var ap = PTS[from];
   mk += '<div class="hero-token" id="heroTok" style="left:' + (ap[0] / 3.6) + '%;top:' + (ap[1] / 6) + '%"><div class="bob"><div class="ht">' + emblem(state.theme) + '</div></div></div>';
 
   var play = nx === -1
-    ? '<button type="button" class="btn big" data-go="badge">See your prize</button>'
-    : '<button type="button" class="btn big" data-stop="' + nx + '">' + (n === 0 ? 'Start' : 'Play') + ' Part ' + (nx + 1) + ': ' + esc(W.stops[STOPS[nx].id].place) + '</button>';
+    ? (levelOpen(nl) ? '<button type="button" class="btn big" data-level="' + nl + '">Start Level ' + nl + ': ' + LEVELS[nl - 1] + '</button><button type="button" class="btn secondary" data-go="badge">See your prize</button>'
+      : '<button type="button" class="btn big" data-go="badge">See your prize</button>')
+    : '<button type="button" class="btn big" data-stop="' + nx + '">' + (n === 0 ? 'Start' : 'Play') + ' Part ' + (nx + 1) + ': ' + esc(V.stops[STOPS[nx].id].place) + '</button>';
 
-  app.innerHTML = '<div class="wrap">' +
-    '<div class="maptop"><div class="intro"><p class="eyebrow">' + esc(W.name) + ' · Level 1</p><h1>Delegation</h1><p class="muted">' + esc(W.levelIntro) + '</p></div>' +
-    '<div class="collect">' + picture(state.theme, { small: true }) + '<p>' + esc(W.Pieces) + ': ' + n + ' of ' + N + '</p></div></div>' +
+  app.innerHTML = '<div class="wrap">' + levelTabs() +
+    '<div class="maptop"><div class="intro"><p class="eyebrow">' + esc(W.name) + ' · Level ' + LEVEL + '</p><h1>' + esc(LVL.title) + '</h1><p class="muted">' + esc(V.levelIntro) + '</p></div>' +
+    '<div class="collect">' + picture(state.theme, { small: true }) + '<p>' + esc(V.Pieces) + ': ' + n + ' of ' + N + '</p></div></div>' +
     '<div class="actions center">' + play + '</div>' +
     '<div class="map"><svg viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true">' + mapScenery(state.theme) + segs + '</svg>' + mk + '</div>' +
     '</div>';
@@ -1417,7 +2079,7 @@ function walk(from, to) {
   var tok = document.getElementById('heroTok');
   function place(x, y) { tok.style.left = (x / 3.6) + '%'; tok.style.top = (y / 6) + '%'; }
   function finish() {
-    state.avatar = to; save(); place(PTS[to][0], PTS[to][1]);
+    state.av[LEVEL] = to; save(); place(PTS[to][0], PTS[to][1]);
     for (var j = 0; j < to; j++) { var sg = document.getElementById('seg' + j); if (sg) sg.classList.add('walked'); }
   }
   if (calm()) { finish(); return; }
@@ -1439,7 +2101,7 @@ function walk(from, to) {
 
 /* ---------- Stop: story, puzzle, prize ---------- */
 function renderStop(i) {
-  var s = STOPS[i], W = T(), st = W.stops[s.id];
+  var s = STOPS[i], W = T(), st = LV().stops[s.id], G = LV().guest;
   app.innerHTML = '<div class="wrap">' +
     '<div class="stoptop"><button type="button" class="btn secondary small" data-go="map">← Map</button><span class="eyebrow">Part ' + (i + 1) + ' of ' + N + '</span></div>' +
     '<p class="eyebrow">' + esc(s.topic) + '</p><h1>' + esc(st.place) + '</h1>' +
@@ -1450,8 +2112,11 @@ function renderStop(i) {
   var lines = document.getElementById('lines'), next = document.getElementById('talkNext'), k = 0;
   function addLine() {
     var L = st.say[k], who = L[0], text = L[1];
-    var name = who === 'g' ? W.guide.name : W.helper.name;
-    var face = who === 'g' ? '<div class="face" aria-hidden="true">' + esc(W.guide.initial) + '</div>' : '<div class="face helper" aria-hidden="true">' + helperSvg(state.theme) + '</div>';
+    /* g = the guide, h = the AI helper, x = a guest the level brings in (like Bramble or Lumo) */
+    var name = who === 'g' ? W.guide.name : who === 'x' && G ? G.name : W.helper.name;
+    var face = who === 'g' ? '<div class="face" aria-hidden="true">' + esc(W.guide.initial) + '</div>'
+      : who === 'x' ? '<div class="face guest" aria-hidden="true">' + guestSvg(state.theme) + '</div>'
+      : '<div class="face helper" aria-hidden="true">' + helperSvg(state.theme) + '</div>';
     var d = document.createElement('div'); d.className = 'line who-' + who;
     d.innerHTML = face + '<div class="bubble"><p class="gname">' + esc(name) + ' ' + sayBtn(text) + '</p><p>' + esc(text) + '</p></div>';
     lines.appendChild(d); announce(name + ': ' + text);
@@ -1464,7 +2129,7 @@ function renderStop(i) {
     next.parentNode.remove();
     stepOn(2);
     var box = document.getElementById('puzzle'); box.hidden = false;
-    ({ match: mountMatch, gather: mountGather, spot: mountSpot, deal: mountDeal, plan: mountPlan })[s.type](i, box);
+    ({ match: mountMatch, gather: mountGather, spot: mountSpot, deal: mountDeal, plan: mountPlan, order: mountOrder, build: mountBuild })[s.type](i, box);
     var h = box.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     try { box.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
   });
@@ -1473,7 +2138,7 @@ function stepOn(n) {
   for (var j = 1; j <= 3; j++) { var el = document.getElementById('st' + j); if (el) el.className = j < n ? 'done' : j === n ? 'on' : ''; }
 }
 function finishStop(i) {
-  var s = STOPS[i], W = T(), first = !state.done[s.id];
+  var s = STOPS[i], W = LV(), first = !state.done[s.id];
   state.done[s.id] = true; save();
   if (first) justEarned = s.id;
   stepOn(3);
@@ -1495,11 +2160,12 @@ function finishStop(i) {
 function mountMatch(i, box) {
   var s = STOPS[i], order = [0, 1, 2], left = 3, sel = null, num = 0;
   while (order.join() === '0,1,2') order = shuffle([0, 1, 2]);
-  box.innerHTML = '<p>' + t(s.learn) + ' ' + sayBtn(tp(s.learn) + ' You. You and AI together. Or AI.') + '</p>' +
+  var word = s.skillWord || 'skill', Word = word.charAt(0).toUpperCase() + word.slice(1);
+  box.innerHTML = '<p>' + t(s.learn) + ' ' + sayBtn(tp(s.learn) + ' ' + s.three.map(function (x) { return x[1]; }).join('. ') + '.') + '</p>' +
     '<div class="three">' + s.three.map(function (x) { return '<div>' + ICONS[x[0]] + esc(x[1]) + '</div>'; }).join('') + '</div>' +
     '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
-    '<p class="hint">Tap a skill, then tap what it means. Or drag a skill onto its meaning.</p>' +
-    '<div class="match"><div class="mcol" role="group" aria-label="Skills"><h3>Skill</h3>' +
+    '<p class="hint">Tap a ' + word + ', then tap what it means. Or drag a ' + word + ' onto its meaning.</p>' +
+    '<div class="match"><div class="mcol" role="group" aria-label="' + Word + 's"><h3>' + Word + '</h3>' +
     s.pairs.map(function (p, k) { return '<button type="button" class="mbtn skill" data-side="a" data-k="' + k + '" aria-pressed="false">' + esc(p[0]) + '</button>'; }).join('') +
     '</div><div class="mcol" role="group" aria-label="Meanings"><h3>What it means</h3>' +
     order.map(function (k) { return '<button type="button" class="mbtn" data-side="b" data-k="' + k + '" aria-pressed="false">' + t(s.pairs[k][1]) + '</button>'; }).join('') +
@@ -1540,11 +2206,12 @@ function mountMatch(i, box) {
 
 /* Puzzle 2 (gather): put the right questions in the bag */
 function mountGather(i, box) {
-  var s = STOPS[i], W = T(), got = 0;
+  var s = STOPS[i], V = LV(), got = 0, need = s.cards.filter(function (c) { return c.ok; }).length, slotHtml = '';
+  for (var q = 0; q < need; q++) slotHtml += '<li class="slot">Empty</li>';
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
     '<p class="hint">Tap a question, or drag it into your ' + t('{bag}') + '.</p>' +
-    '<div class="bag"><div class="bagicon" id="bagIcon">' + ICONS.bag + '</div><div style="flex:1 1 220px"><b>Your ' + t('{bag}') + ':</b> <span class="counter" id="bagCount">0 of 3</span>' +
-    '<ol class="slots"><li class="slot">Empty</li><li class="slot">Empty</li><li class="slot">Empty</li></ol></div></div>' +
+    '<div class="bag"><div class="bagicon" id="bagIcon">' + ICONS.bag + '</div><div style="flex:1 1 220px"><b>Your ' + t('{bag}') + ':</b> <span class="counter" id="bagCount">0 of ' + need + '</span>' +
+    '<ol class="slots">' + slotHtml + '</ol></div></div>' +
     '<div class="cards">' + shuffle(s.cards.map(function (c, k) { return k; })).map(function (k) { return '<button type="button" class="gcard" data-k="' + k + '">' + t(s.cards[k].t) + '</button>'; }).join('') + '</div>' +
     '<div class="pfb" aria-live="polite"></div><div class="after"></div>';
   var out = box.querySelector('.pfb'), slots = box.querySelectorAll('.slot'), bag = box.querySelector('.bag');
@@ -1559,8 +2226,8 @@ function mountGather(i, box) {
       (dropped ? Promise.resolve() : fly(b, slot)).then(function () {
         b.hidden = true; slot.textContent = tp(c.t); slot.classList.add('full'); sfx('step', count - 1);
         bump(document.getElementById('bagIcon'));
-        document.getElementById('bagCount').textContent = count + ' of 3';
-        if (count === 3) showCompare();
+        document.getElementById('bagCount').textContent = count + ' of ' + need;
+        if (count === need) showCompare();
       });
     } else {
       b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); shake(b); sfx('oops');
@@ -1574,10 +2241,11 @@ function mountGather(i, box) {
   });
   function showCompare() {
     box.querySelectorAll('.gcard').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
-    out.innerHTML = fb('good', 'You did it!', 'Now ' + t('{helper}') + ' knows the goal. Look at the difference.');
+    var cmp = s.cmp || ['Without a goal', 'With a goal'];
+    out.innerHTML = fb('good', 'You did it!', t(s.doneMsg || 'Now {helper} knows the goal. Look at the difference.'));
     box.querySelector('.after').innerHTML = '<h3>Look at the difference</h3><div class="compare">' +
-      '<div class="cmp bad"><b>Without a goal</b><p>' + esc(s.vague) + '</p></div>' +
-      '<div class="cmp good"><b>With a goal ' + sayBtn(W.good) + '</b><p>' + esc(W.good) + '</p></div></div>' +
+      '<div class="cmp bad"><b>' + cmp[0] + '</b><p>' + esc(V.vague || s.vague) + '</p></div>' +
+      '<div class="cmp good"><b>' + cmp[1] + ' ' + sayBtn(V.good) + '</b><p>' + esc(V.good) + '</p></div></div>' +
       '<p class="key">' + s.key + '</p>';
     finishStop(i);
   }
@@ -1585,7 +2253,7 @@ function mountGather(i, box) {
 
 /* Puzzle 3 (spot): find the facts, then check them */
 function mountSpot(i, box) {
-  var s = STOPS[i], W = T(), segs = W.spot, need = segs.filter(function (x) { return x.fact; }).length, found = 0;
+  var s = STOPS[i], W = T(), segs = LV().spot, need = segs.filter(function (x) { return x.fact; }).length, found = 0;
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
     '<div class="doc doc-' + state.theme + '"><span class="dtitle">' + esc(W.helper.name) + "'s " + t('{doc}') + '</span>' +
     segs.map(function (x, k) { return '<button type="button" class="fact" data-k="' + k + '" aria-pressed="false">' + esc(x.t) + '</button>'; }).join(' ') + '</div>' +
@@ -1639,19 +2307,22 @@ function dealer(box, cfg) {
   var cur = 0, placed = {}, busy = false, scene = cfg.scene ? makeScene(box, state.theme, cfg.scene.sid, cfg.items.length) : null;
   cfg.buckets.forEach(function (b) { placed[b.id] = []; });
   box.insertAdjacentHTML('beforeend',
-    '<p class="hint">Tap a group, or drag the card onto it.<span class="kbtip"> On a keyboard, press 1, 2, or 3.</span></p>' +
+    '<p class="hint">' + (cfg.hint || 'Tap a group, or drag the card onto it.') + '<span class="kbtip"> On a keyboard, press 1, 2, or 3.</span></p>' +
     '<div class="deal"><div class="deckcount"></div><div class="dcard" tabindex="-1"><p></p></div></div>' +
-    '<div class="buckets" role="group" aria-label="Choose a group">' + cfg.buckets.map(function (b) {
-      return '<button type="button" class="bucket" data-b="' + b.id + '"><span class="bicon">' + ICONS[b.id] + '</span><span class="blabel">' + esc(b.label) + '</span><span class="bgloss">' + t(b.gloss) + '</span><span class="bcount" aria-hidden="true">0</span></button>';
+    '<div class="buckets" role="group" aria-label="' + (cfg.groupLabel || 'Choose a group') + '">' + cfg.buckets.map(function (b, bi) {
+      return '<button type="button" class="bucket" data-b="' + b.id + '"><span class="bicon">' + (ICONS[b.id] || '<span class="bnum">' + (bi + 1) + '</span>') + '</span><span class="blabel">' + esc(b.label) + '</span><span class="bgloss">' + t(b.gloss) + '</span>' + (cfg.noCount ? '' : '<span class="bcount" aria-hidden="true">0</span>') + '</button>';
     }).join('') + '</div><div class="pfb" aria-live="polite"></div><div class="after"></div>');
   var card = box.querySelector('.dcard'), out = box.querySelector('.pfb'), btns = box.querySelectorAll('.bucket');
   function show() {
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     card.querySelector('p').textContent = tp(cfg.items[cur].t);
     box.querySelector('.deckcount').textContent = cfg.noun + ' ' + (cur + 1) + ' of ' + cfg.items.length;
-    btns.forEach(function (b) {
+    btns.forEach(function (b, bi) {
       b.classList.remove('tried'); b.removeAttribute('aria-disabled');
-      b.setAttribute('aria-label', b.querySelector('.blabel').textContent + ': ' + b.querySelector('.bgloss').textContent + '. ' + placed[b.dataset.b].length + ' so far.');
+      /* some cards bring their own answer choices */
+      var op = cfg.items[cur].opts && cfg.items[cur].opts[bi];
+      if (op) { b.querySelector('.blabel').textContent = op.label; b.querySelector('.bgloss').textContent = op.gloss || ''; }
+      b.setAttribute('aria-label', b.querySelector('.blabel').textContent + (b.querySelector('.bgloss').textContent ? ': ' + b.querySelector('.bgloss').textContent : '') + (cfg.noCount ? '' : '. ' + placed[b.dataset.b].length + ' so far.'));
     });
   }
   show();
@@ -1666,7 +2337,7 @@ function dealer(box, cfg) {
     }
     busy = true; placed[b.dataset.b].push(tp(it.t));
     (dropped ? Promise.resolve() : fly(card, b)).then(function () {
-      var c = b.querySelector('.bcount'); c.textContent = placed[b.dataset.b].length; bump(c);
+      var c = b.querySelector('.bcount'); if (c) { c.textContent = placed[b.dataset.b].length; bump(c); }
       if (scene) scene.step(b.dataset.b); else sfx('step', cur);
       busy = false; cur++;
       if (cur < cfg.items.length) show();
@@ -1781,29 +2452,148 @@ function mountPlan(i, box) {
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') useOwn(); });
 }
 
+/* Puzzle (order), new in Level 2: tap the steps in the order they should happen.
+   Tap a step, drag it to the list, or use Tab and Enter. A step picked too early gets a gentle hint. */
+function mountOrder(i, box) {
+  var s = STOPS[i], steps = s.steps, next = 0, order = [0, 1, 2, 3].slice(0, steps.length);
+  while (order.join() === steps.map(function (x, k) { return k; }).join()) order = shuffle(order);
+  box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
+    '<p class="hint">Tap the steps in order, from first to last. Or drag each step into the list.</p>' +
+    '<ol class="oslots" aria-label="Your steps">' + steps.map(function (x, k) { return '<li class="oslot' + (k === 0 ? ' next' : '') + '"><span class="onum" aria-hidden="true">' + (k + 1) + '</span><span class="otext">Empty</span></li>'; }).join('') + '</ol>' +
+    '<div class="cards">' + order.map(function (k) { return '<button type="button" class="gcard" data-k="' + k + '">' + t(steps[k].t) + '</button>'; }).join('') + '</div>' +
+    '<div class="pfb" aria-live="polite"></div><div class="after"></div>';
+  var out = box.querySelector('.pfb'), list = box.querySelector('.oslots'), slots = box.querySelectorAll('.oslot');
+  function place(b, dropped) {
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    var k = +b.dataset.k;
+    if (k !== next) { shake(b); sfx('oops'); out.innerHTML = fb('ok', 'Not yet', t(steps[k].early || 'Try another step first.')); return; }
+    var slot = slots[next], num = ++next;
+    b.setAttribute('aria-disabled', 'true');
+    out.innerHTML = fb('good', 'Step ' + num, t(steps[k].yes));
+    (dropped ? Promise.resolve() : fly(b, slot)).then(function () {
+      var hadFocus = document.activeElement === b;
+      b.hidden = true; slot.querySelector('.otext').textContent = tp(steps[k].t);
+      if (hadFocus) { var nb = box.querySelector('.gcard:not([hidden])'); if (nb) nb.focus({ preventScroll: true }); }
+      slot.classList.remove('next'); slot.classList.add('full'); sfx('step', num - 1);
+      if (slots[num]) slots[num].classList.add('next');
+      if (num === steps.length) {
+        out.innerHTML = fb('good', 'All in order!', t(s.done));
+        box.querySelector('.after').innerHTML = '<p class="key">' + s.key + '</p>';
+        finishStop(i);
+      }
+    });
+  }
+  box.querySelectorAll('.gcard').forEach(function (b) {
+    b.addEventListener('click', function () { place(b, false); });
+    enableDrag(b, function () { return [list]; }, function () { place(b, true); });
+  });
+}
+
+/* Puzzle (build), new in Level 2: describe a real task by answering five questions.
+   Each answer adds a piece to the scene. At the end you get a full request to copy. */
+function mountBuild(i, box) {
+  var s = STOPS[i], picked = false;
+  box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
+    '<div class="pickrow" role="group" aria-label="Pick a task">' + s.tasks.map(function (x, k) { return '<button type="button" data-task="' + k + '" aria-pressed="false">' + esc(x.label) + (x.hint ? ' <span class="hint2">' + esc(x.hint) + '</span>' : '') + '</button>'; }).join('') +
+    '<button type="button" data-task="own" aria-pressed="false">My own idea <span class="hint2">Anything from your life</span></button></div>' +
+    '<div class="own" hidden><label for="ownTask">Your task, in a few words</label><input id="ownTask" type="text" maxlength="120" autocomplete="off" placeholder="For example: start a vegetable garden"><button type="button" class="btn secondary" id="useOwn">Use this</button></div>' +
+    '<div id="planArea"></div>';
+  var ownBox = box.querySelector('.own'), input = box.querySelector('#ownTask'), area = box.querySelector('#planArea');
+  var B = [{ id: 'o0', label: '', gloss: '' }, { id: 'o1', label: '', gloss: '' }, { id: 'o2', label: '', gloss: '' }];
+  function start(task, src) {
+    if (picked) return; picked = true;
+    box.querySelectorAll('[data-task]').forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
+    ownBox.hidden = true;
+    var chosen = [];
+    area.innerHTML = '<h2 class="q">' + t(s.prompt2) + ' ' + sayBtn(s.prompt2) + '</h2>';
+    dealer(area, {
+      noun: 'Question', buckets: B, scene: { sid: s.id }, noCount: true, groupLabel: 'Choose an answer',
+      hint: 'Tap an answer, or drag the card onto it.',
+      items: s.questions.map(function (q, qi) {
+        var opts = q.key ? src[q.key] : q.opts;
+        return { t: q.part + ': ' + q.q, opts: opts.map(function (o) { return { label: o[0], gloss: '' }; }), judge: function (b) {
+          chosen[qi] = opts[+b.slice(1)][1];
+          return { kind: 'good', title: 'Added to your ' + q.part, text: esc(opts[+b.slice(1)][0]) + '. Nice choice.' };
+        } };
+      }),
+      onDone: function () {
+        /* chosen: 0 who, 1 what, 2 style, 3 process, 4 performance */
+        var product = 'Please make ' + chosen[1] + ' for ' + chosen[0] + '. ' + chosen[2];
+        var msg = 'I want to ' + task + '. ' + product + ' ' + chosen[3] + ' ' + chosen[4];
+        area.querySelector('.pfb').innerHTML = fb('good', 'Your request is ready!', 'You described what to make, how to work, and how to act.');
+        area.querySelector('.after').innerHTML = '<h3>Your request, in three parts</h3><div class="built">' +
+          '<p><span class="ptag">Product</span>' + esc('I want to ' + task + '. ' + product) + '</p>' +
+          '<p><span class="ptag">Process</span>' + esc(chosen[3]) + '</p>' +
+          '<p><span class="ptag">Performance</span>' + esc(chosen[4]) + '</p></div>' +
+          '<p class="key">' + s.key + ' Then talk back and forth: look at what AI gives you, and ask for changes.</p>' +
+          '<p>If you use an AI tool, you can copy this and paste it in.</p>' +
+          '<label class="eyebrow" for="starter">Your request</label><textarea id="starter" class="prompt" readonly></textarea>' +
+          '<div class="actions"><button type="button" class="btn secondary" id="copyBtn">Copy</button><span id="copyMsg" class="muted" aria-live="polite"></span></div>' +
+          '<p class="muted">Nothing you pick or type here is saved.</p>';
+        var ta = area.querySelector('#starter'); ta.value = msg;
+        area.querySelector('#copyBtn').addEventListener('click', function () {
+          var m = area.querySelector('#copyMsg');
+          function fallback() { ta.focus(); ta.select(); try { document.execCommand('copy'); m.textContent = 'Copied.'; } catch (e) { m.textContent = 'Select the text and copy it.'; } }
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(msg).then(function () { m.textContent = 'Copied.'; }, fallback); else fallback();
+        });
+        finishStop(i);
+      }
+    });
+    var h = area.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+  }
+  box.querySelectorAll('[data-task]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      box.querySelectorAll('[data-task]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var k = b.getAttribute('data-task');
+      if (k === 'own') { ownBox.hidden = false; input.focus(); return; }
+      start(s.tasks[+k].task, s.tasks[+k]);
+    });
+  });
+  function useOwn() {
+    var v = input.value.trim().replace(/[.!?]+$/, '');
+    if (!v) { input.focus(); return; }
+    start(v.charAt(0).toLowerCase() + v.slice(1), s.own);
+  }
+  box.querySelector('#useOwn').addEventListener('click', useOwn);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') useOwn(); });
+}
+
 /* ---------- Finish screen ---------- */
 function renderBadge() {
-  var W = T();
+  var W = T(), V = LV(), nl = LEVEL + 1;
   if (nextIndex() !== -1) { view = { name: 'map' }; renderMap(); return; }
+  var next = nl <= COURSES.length && levelOpen(nl)
+    ? '<div class="card"><h2>' + esc(LVL.next.title) + '</h2><p>' + esc(LVL.next.text) + '</p><div class="actions"><button type="button" class="btn big" data-level="' + nl + '">Start Level ' + nl + '</button></div></div>'
+    : '<div class="card"><h2>' + esc(LVL.next.title) + '</h2><p>' + esc(LVL.next.text) + '</p></div>';
   app.innerHTML = '<div class="wrap badge">' +
-    '<p class="eyebrow">' + esc(W.name) + ' · Level 1 complete</p>' +
-    '<h1>You finished Level 1!</h1>' +
+    '<p class="eyebrow">' + esc(W.name) + ' · Level ' + LEVEL + ' complete</p>' +
+    '<h1>You finished Level ' + LEVEL + '!</h1>' +
     picture(state.theme, { assemble: true }) +
     '<div class="medal">' + emblem(state.theme) + '</div>' +
-    '<p class="lead">' + esc(W.finale) + ' You earned the <b>Delegation badge</b>.</p>' +
-    '<div class="card"><h2>What you learned ' + sayBtn(strip(COURSE.learned.join(' '))) + '</h2><ul class="learned">' + COURSE.learned.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
-    '<div class="card"><h2>' + esc(COURSE.next.title) + '</h2><p>' + esc(COURSE.next.text) + '</p></div>' +
-    '<div class="actions"><button type="button" class="btn" data-go="map">Back to the map</button>' +
+    '<p class="lead">' + esc(V.finale) + ' You earned the <b>' + esc(LVL.title) + ' badge</b>.</p>' +
+    '<ul class="badgerow" aria-label="Your badges">' + LEVELS.map(function (name, j) {
+      var got = j < COURSES.length && levelDone(j + 1);
+      return '<li class="' + (got ? 'got' : '') + '">' + (got ? '✓ ' : '') + esc(name) + '<span class="sr">' + (got ? ', earned' : ', not yet') + '</span></li>';
+    }).join('') + '</ul>' +
+    '<div class="card"><h2>What you learned ' + sayBtn(strip(LVL.learned.join(' '))) + '</h2><ul class="learned">' + LVL.learned.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+    next +
+    '<div class="actions"><button type="button" class="btn secondary" data-go="map">Back to the map</button>' +
     '<button type="button" class="btn secondary" id="otherWorld">Try another world</button></div></div>';
   document.getElementById('otherWorld').addEventListener('click', function () { returnTo = null; go({ name: 'home' }); });
-  announce('You finished Level 1 and earned the Delegation badge.');
+  announce('You finished Level ' + LEVEL + ' and earned the ' + LVL.title + ' badge.');
   setTimeout(function () { celebrate('big'); sfx('fanfare'); }, 900);
 }
 
 /* ---------- clicks ---------- */
 app.addEventListener('click', function (e) {
-  var el = e.target.closest('[data-pick],[data-go],[data-stop]');
+  var el = e.target.closest('[data-pick],[data-go],[data-stop],[data-level]');
   if (!el || el.disabled) return;
+  if (el.hasAttribute('data-level')) {
+    var l = +el.getAttribute('data-level');
+    if (levelOpen(l)) { setLevel(l); save(); go({ name: 'map' }); }
+    return;
+  }
   if (el.hasAttribute('data-pick')) {
     state.theme = el.getAttribute('data-pick'); save();
     var dest = returnTo || { name: 'map' }; returnTo = null; go(dest);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You &amp; AI</title>
 <!--
-  You & AI (working title was "AI Fluency Journey") - v0.7 (2026-12-16)
+  You & AI (working title was "AI Fluency Journey") - v0.7.1 (2026-12-17: no copy boxes or AI-tool pointers, for younger players)
   To add a level: write its COURSE (section 2), add it to COURSES, and give each world
   an "L<n>" block in THEMES (story, scenes, picture, map). LEVELS_READY counts COURSES,
   so the "levels ready" notice on the home screen updates itself.
@@ -263,7 +263,6 @@ main{flex:1;padding:20px 0 40px}
 .own{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .own label{width:100%;font-weight:600}
 .own input{flex:1 1 220px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit}
-.prompt{width:100%;min-height:210px;padding:12px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:.95rem/1.5 ui-monospace,Consolas,monospace;resize:vertical}
 
 /* prize */
 .real{border:2px dashed var(--accent);border-radius:var(--r);padding:12px 16px;margin:16px 0}
@@ -432,7 +431,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <div class="sr" id="sr" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>A free game adapted from <i>AI Fluency: Framework &amp; Foundations</i> (Copyright 2025 Rick Dakan, Joseph Feller, and Anthropic) and <i>The AI Fluency Framework</i> by Dakan and Feller, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Not an official Anthropic course. Your progress stays in this browser; nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.7 (December 2026)</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.7.1 (December 2026)</p>
 </div></footer>
 
 <script>
@@ -2419,16 +2418,9 @@ function mountPlan(i, box) {
         /* keep the last step's tip, so it isn't lost when the plan finishes */
         area.querySelector('.pfb').innerHTML = fb('good', 'Your plan is ready!', esc(lastTip ? lastTip + ' ' : '') + 'You chose who does each step.');
         area.querySelector('.after').innerHTML = summary(B, placed, 'Your plan') +
-          '<p>Try it for real. Copy this and paste it into any AI tool you use, like Claude, Microsoft Copilot, or ChatGPT. Then talk back and forth.</p>' +
-          '<label class="eyebrow" for="starter">Your starter message</label><textarea id="starter" class="prompt" readonly></textarea>' +
-          '<div class="actions"><button type="button" class="btn secondary" id="copyBtn">Copy</button><span id="copyMsg" class="muted" aria-live="polite"></span></div>' +
+          '<h3>What a clear plan sounds like</h3><div class="built">' +
+          prompt.split('\n').map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
           '<p class="muted">Nothing you pick or type here is saved.</p>';
-        var ta = area.querySelector('#starter'); ta.value = prompt;
-        area.querySelector('#copyBtn').addEventListener('click', function () {
-          var msg = area.querySelector('#copyMsg');
-          function fallback() { ta.focus(); ta.select(); try { document.execCommand('copy'); msg.textContent = 'Copied.'; } catch (e) { msg.textContent = 'Select the text and copy it.'; } }
-          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(prompt).then(function () { msg.textContent = 'Copied.'; }, fallback); else fallback();
-        });
         finishStop(i);
       }
     });
@@ -2490,7 +2482,7 @@ function mountOrder(i, box) {
 }
 
 /* Puzzle (build), new in Level 2: describe a real task by answering five questions.
-   Each answer adds a piece to the scene. At the end you get a full request to copy. */
+   Each answer adds a piece to the scene. At the end you see your full request, in three parts. */
 function mountBuild(i, box) {
   var s = STOPS[i], picked = false;
   box.innerHTML = '<h2 class="q">' + t(s.prompt) + ' ' + sayBtn(tp(s.prompt)) + '</h2>' +
@@ -2519,23 +2511,13 @@ function mountBuild(i, box) {
       onDone: function () {
         /* chosen: 0 who, 1 what, 2 style, 3 process, 4 performance */
         var product = 'Please make ' + chosen[1] + ' for ' + chosen[0] + '. ' + chosen[2];
-        var msg = 'I want to ' + task + '. ' + product + ' ' + chosen[3] + ' ' + chosen[4];
         area.querySelector('.pfb').innerHTML = fb('good', 'Your request is ready!', 'You described what to make, how to work, and how to act.');
         area.querySelector('.after').innerHTML = '<h3>Your request, in three parts</h3><div class="built">' +
           '<p><span class="ptag">Product</span>' + esc('I want to ' + task + '. ' + product) + '</p>' +
           '<p><span class="ptag">Process</span>' + esc(chosen[3]) + '</p>' +
           '<p><span class="ptag">Performance</span>' + esc(chosen[4]) + '</p></div>' +
           '<p class="key">' + s.key + ' Then talk back and forth: look at what AI gives you, and ask for changes.</p>' +
-          '<p>If you use an AI tool, you can copy this and paste it in.</p>' +
-          '<label class="eyebrow" for="starter">Your request</label><textarea id="starter" class="prompt" readonly></textarea>' +
-          '<div class="actions"><button type="button" class="btn secondary" id="copyBtn">Copy</button><span id="copyMsg" class="muted" aria-live="polite"></span></div>' +
           '<p class="muted">Nothing you pick or type here is saved.</p>';
-        var ta = area.querySelector('#starter'); ta.value = msg;
-        area.querySelector('#copyBtn').addEventListener('click', function () {
-          var m = area.querySelector('#copyMsg');
-          function fallback() { ta.focus(); ta.select(); try { document.execCommand('copy'); m.textContent = 'Copied.'; } catch (e) { m.textContent = 'Select the text and copy it.'; } }
-          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(msg).then(function () { m.textContent = 'Copied.'; }, fallback); else fallback();
-        });
         finishStop(i);
       }
     });
